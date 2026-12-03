@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.94</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver0.95</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded',function(){var s=window.__fbNew;win
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.2',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.3',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -95,7 +95,7 @@ table.plan tr.done td{color:#999}table.plan tr.late td{color:#b23b1e;font-weight
 .kohint{font-size:14px;margin-top:6px;background:#eef5ff;border:1px solid #b9d3f0;border-radius:8px;padding:7px 10px;color:#1F4E78;cursor:pointer}
 .kohint b{font-size:15px}
 </style></head><body>
-<header><div id="lanbar" style="display:none;font-size:13px;padding:6px 10px;margin:0 -16px 8px;background:#2e7d32"></div><div id="cbar" style="display:none;font-size:13px;padding:6px 10px;margin:-8px -16px 8px;background:#1b5e3a"></div><h1><span class="tl"><small id="ver" class="vtag"></small>새로고침 자금장부</span> <span class="hb"><button type="button" id="updB" title="지금 바로 새 판이 있는지 확인합니다. 있으면 ① 받기 N% → ② 설치 N% 로 저절로 바꿉니다. 장부와 설정은 그대로 남습니다" style="background:#e3f2fd;color:#0d47a1;border-color:#e3f2fd">⟳ 업데이트</button><button type="button" id="redoB">↷ 다시</button><button type="button" id="undoB">↶ 되돌리기</button></span></h1>
+<header><div id="lanbar" style="display:none;font-size:13px;padding:6px 10px;margin:0 -16px 8px;background:#2e7d32"></div><div id="cbar" style="display:none;font-size:13px;padding:6px 10px;margin:-8px -16px 8px;background:#1b5e3a"></div><h1><span class="tl"><small id="ver" class="vtag"></small>새로고침 자금장부</span> <span class="hb"><button type="button" id="updB" title="지금 바로 새 판이 있는지 확인합니다. 있으면 ① 받기 N% → ② 설치 N% 로 저절로 바꿉니다. 장부와 설정은 그대로 남습니다" style="background:#e3f2fd;color:#0d47a1;border-color:#e3f2fd">⟳ 업데이트</button><button type="button" id="scTop" title="누르면 &quot;설치하시겠습니까?&quot;를 묻고, 컴퓨터(모바일 폰) 켤 때 같이 시작 · 시작 화면 고정 · 작업 표시줄(홈 화면 아래 줄) 고정 · 바탕화면(홈 화면) 바로가기 가운데 원하는 것을 체크로 골라 한 번에 만듭니다. 이미 있으면 새 아이콘으로 바꿉니다. 장부는 그대로입니다" style="background:#fff8e1;color:#5d4200;border-color:#ffd54a">📌 바탕화면 바로가기</button><button type="button" id="redoB">↷ 다시</button><button type="button" id="undoB">↶ 되돌리기</button></span></h1>
 <nav id="nav"><button data-t="sum" class="on">요약</button><button data-t="tx">거래</button><button data-t="con">계약</button><button data-t="acc">통장</button><button data-t="more">보내기</button></nav></header>
 <main id="main"></main>
 <button class="fab" id="fab">+</button>
@@ -308,7 +308,7 @@ function vMore(){
   <button class="btn big" id="bS">모바일 폰에 엑셀 파일 저장<small>내 파일(다운로드 등)에 저장해 USB 케이블로 PC에 옮길 때</small></button>
   <button class="btn big gray" id="bI">엑셀 불러오기<small>PC에서 고친 파일이나 예전에 보낸 파일을 다시 넣습니다 (지금 내용은 바뀝니다)</small></button>
   ${localStorage.getItem(PREV)?'<button class="btn big gray" id="bU">불러오기 전으로 되돌리기<small>바로 전에 불러오기 하기 전 상태로 돌아갑니다</small></button>':''}
-  ${A&&A.pinShortcut?'<button class="btn big gray" id="bHome">모바일 폰 홈 화면에 바로가기 만들기<small>누르면 [홈 화면에 추가] 창이 뜹니다. [추가]를 누르면 홈 화면에 자금장부 아이콘이 생깁니다</small></button>':''}
+
   <div class="card" style="margin-top:14px;font-size:14px;line-height:1.6">계약 ${st.con.length}건 · 거래 ${st.tx.length}건 · 통장 ${st.acc.length}개<br>마지막 보내기: ${st.set.lastExport?st.set.lastExport.replace('T',' ').slice(0,16):'없음'}<br><br>${cloud.on?'장부는 이 모바일 폰 안에 저장되고, 우편함을 켠 동안에는 열쇠로 잠근 사본만 깃허브 비공개 저장소에 들어갑니다.':'장부는 이 모바일 폰 안에만 저장되고 인터넷으로 나가지 않습니다.'} 앱을 지우면 장부도 지워지니, 가끔 엑셀로 보내 두세요.</div>
   <h2>와이파이로 PC와 연결</h2>${lanCard()}${cloudCard()}
   <h2>밖에서 모바일 폰으로 받는 방법</h2>
@@ -353,7 +353,7 @@ function pcSyncCard(){const [k,t]=pcSyncTxt(),al=addrList();
 function vMorePC(){
   return (LAN?'<div class="banner">지금 모바일 폰 장부를 와이파이로 열어 쓰는 중입니다. 여기서 고치면 모바일 폰에 바로 저장됩니다.</div>':'')+`<button class="btn big green" id="bX">엑셀로 저장<small>다운로드 폴더에 자금장부_날짜.xlsx 로 저장됩니다. PC 카톡 나와의 채팅, 메일 등으로 모바일 폰에 보내면 모바일 폰 앱에서 받을 수 있습니다</small></button>
   <button class="btn big gray" id="bI">엑셀 불러오기<small>모바일 폰 앱에서 보낸 파일이나 엑셀에서 고친 파일을 넣습니다 (지금 내용은 바뀝니다)</small></button>
-  ${scOk()?'<button class="btn big gray" id="bSc">PC 바탕화면에 바로가기 만들기<small>다운로드 폴더에 Fundbook_Shortcut.bat(펀드북 숏컷: 자금장부 바로가기) 가 저장됩니다. 그 파일을 한 번 열면 바탕화면에 자금장부 아이콘이 생기고, 지금 쓰는 '+esc(scName())+'로 열립니다</small></button>':''}
+
   ${syncCard()}
   ${cloudCard()}
   ${localStorage.getItem(PREV)?'<button class="btn big gray" id="bU">불러오기 전으로 되돌리기<small>바로 전에 불러오기 하기 전 상태로 돌아갑니다</small></button>':''}
@@ -870,11 +870,12 @@ function scName(){return {edge:'엣지',whale:'웨일',chrome:'크롬'}[scBrowse
 function scOk(){return PC&&!LAN&&location.protocol==='file:'}
 function scPath(){const u=new URL(location.href);let p=decodeURIComponent(u.pathname).replace(/^\/([A-Za-z]:)/,'$1').replace(/\//g,'\\');if(u.host)p='\\\\'+u.host+p;return p}
 function scQ(s){return "'"+String(s).replace(/['‘’‚‛]/g,m=>m+m)+"'"}
-function scPS(h,b,url){return `$ErrorActionPreference='Stop'
+function scPS(h,b,url,c){c=c||{desk:true};return `$ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Windows.Forms
 try{
 $h=${scQ(h)};$b=${scQ(b)};$url=${scQ(url)}
 if(-not $h){$f=Get-ChildItem -LiteralPath $env:FB_DIR -Filter '자금장부_*.html'|Sort-Object Name -Descending|Select-Object -First 1;if(-not $f){throw '자금장부 html 파일을 이 폴더에서 찾지 못했습니다'};$h=$f.FullName}
+if(-not $url){$url='file:///'+($h -replace '\\\\','/')}
 $ico=Join-Path ([IO.Path]::GetDirectoryName($h)) '자금장부.ico'
 $exe=''
 $n=@{chrome='chrome.exe';edge='msedge.exe';whale='whale.exe'}[$b]
@@ -885,24 +886,158 @@ $sub=@{chrome='Google\\Chrome\\Application';edge='Microsoft\\Edge\\Application';
 foreach($base in $env:ProgramFiles,\${env:ProgramFiles(x86)},$env:LOCALAPPDATA){if($base){$c+=(Join-Path $base (Join-Path $sub $n))}}
 foreach($x in $c){if($x){$x=$x.Trim('"');if(Test-Path -LiteralPath $x){$exe=$x;break}}}
 }
-$d=[Environment]::GetFolderPath('Desktop')
-$s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $d '자금장부.lnk'))
+function Mk($p){$s=(New-Object -ComObject WScript.Shell).CreateShortcut($p)
 if($exe -and $url){$s.TargetPath=$exe;$s.Arguments='--app="'+$url+'"';$s.WorkingDirectory=[IO.Path]::GetDirectoryName($exe)}else{$s.TargetPath=$h;$s.Arguments='';$s.WorkingDirectory=[IO.Path]::GetDirectoryName($h)}
 if(Test-Path -LiteralPath $ico){$s.IconLocation=$ico+',0'}
-$s.Description='자금장부'
-$s.Save()
-[System.Windows.Forms.MessageBox]::Show('바탕화면에 자금장부 바로가기를 만들었습니다.'+[char]10+[char]10+'앞으로 바탕화면의 자금장부 아이콘을 두 번 누르면 열립니다.','자금장부','OK','Information','Button1','DefaultDesktopOnly')|Out-Null
+$s.Description='자금장부';$s.Save()}
+function Fp($w){Join-Path ([Environment]::GetFolderPath($w)) '자금장부.lnk'}
+$done=@();$tip=@()
+if(${c.desk?'$true':'$false'}){Mk (Fp 'Desktop');$done+='바탕화면'}
+if(${c.startpin||c.bar?'$true':'$false'}){Mk (Fp 'Programs');$done+='시작 메뉴'}
+if(${c.boot?'$true':'$false'}){Mk (Fp 'Startup');$done+='켤 때 같이 시작'}else{Remove-Item -LiteralPath (Fp 'Startup') -Force -ErrorAction SilentlyContinue}
+function Pin($re){try{$p=Fp 'Programs';$v=@((New-Object -ComObject Shell.Application).Namespace((Split-Path $p)).ParseName((Split-Path $p -Leaf)).Verbs()|?{($_.Name -replace '&','') -match $re});if($v.Count){$v[0].DoIt();return 1}}catch{};0}
+if(${c.startpin?'$true':'$false'}){if(Pin '시작 화면에 고정|Pin to Start'){$done+='시작 화면 고정'}else{$tip+='시작 화면: 모든 앱 → 자금장부 오른쪽 단추 → 시작 화면에 고정'}}
+if(${c.bar?'$true':'$false'}){if(Pin '작업 표시줄에 고정|Pin to taskbar'){$done+='작업 표시줄 고정'}else{$tip+='작업 표시줄: 바탕화면 아이콘 오른쪽 단추 → 작업 표시줄에 고정'}}
+try{ie4uinit.exe -show}catch{}
+$m='자금장부 바로가기를 만들었습니다: '+($done -join ', ');if($tip.Count){$m+=[char]10+[char]10+'한 번만 직접 해 주세요:'+[char]10+($tip -join [char]10)}
+[System.Windows.Forms.MessageBox]::Show($m,'자금장부','OK','Information','Button1','DefaultDesktopOnly')|Out-Null
 }catch{[System.Windows.Forms.MessageBox]::Show('바로가기를 만들지 못했습니다.'+[char]10+$_.Exception.Message,'자금장부','OK','Warning','Button1','DefaultDesktopOnly')|Out-Null}`}
 function scB64(s){let r='';for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);r+=String.fromCharCode(c&255,c>>8)}return btoa(r)}
-function scBat(h,b,url){return '@echo off\r\nset "FB_DIR=%~dp0"\r\npowershell -NoProfile -EncodedCommand '+scB64(scPS(h,b,url))+'\r\n'}
+function scBat(h,b,url,c){return '@echo off\r\nset "FB_DIR=%~dp0"\r\npowershell -NoProfile -EncodedCommand '+scB64(scPS(h,b,url,c))+'\r\n'}
 window.scBat=scBat;
-function makeShortcut(){const t=scBat(scPath(),scBrowser(),location.href.split('#')[0]);
+function makeShortcut(c){const t=scBat(scPath(),scBrowser(),'',c);  // Ver0.95: 주소는 PowerShell이 파일 경로로 만든다 (명령 줄 길이 한도 8191자 안에 들게)
   const x=document.createElement('a');x.href=URL.createObjectURL(new Blob([t],{type:'application/octet-stream'}));x.download='Fundbook_Shortcut.bat';document.body.appendChild(x);x.click();setTimeout(()=>{URL.revokeObjectURL(x.href);x.remove()},4000);
   toast('다운로드된 Fundbook_Shortcut.bat 를 열어 주세요')}
 function pinHome(){let r='';try{r=String(A.pinShortcut())}catch(e){r='err:'+e.message}
   if(r==='ok')toast('[홈 화면에 추가] 창에서 [추가]를 눌러 주세요');
   else if(r==='no')alert('이 모바일 폰은 앱에서 바로가기를 만들 수 없습니다.\n앱 목록에서 자금장부 아이콘을 길게 누른 뒤 [홈 화면에 추가]를 눌러 주세요.');
   else alert('바로가기를 만들지 못했습니다.\n'+r)}
+/* Ver0.95 (지침 37): 오른쪽 위 [📌 바탕화면 바로가기] → 설치하시겠습니까? → 같이 시작·시작 화면 고정·작업 표시줄 고정·바탕화면 체크로 고르기 */
+/* 공통 바로가기 고르기 (지침 21·37, 2026-12-04)
+   오른쪽 위 [📌 바탕화면 바로가기] → "설치하시겠습니까?" → 체크로 고르기
+   컴퓨터(모바일 폰) 켤 때 같이 시작 / 시작 화면 고정 / 작업 표시줄(홈 화면) 고정 / 바탕화면(홈 화면) 바로가기
+   쓰는 법: SCP.init({name, url, ico, key, btn, phone, prompt})
+     name   프로그램 이름 (바로가기 이름)
+     url    여는 주소
+     ico    윈도우 아이콘(.ico) 주소
+     key    localStorage 앞 글자
+     btn    [📌 바탕화면 바로가기] 단추
+     phone  모바일 폰·맥에서 홈 화면 아이콘을 만드는 프로그램 자체 함수 (설치 창·삼성 인터넷·아이폰 설정 파일 등)
+     prompt 설치 창(beforeinstallprompt)이 있으면 띄우고 true, 없으면 false 를 돌려주는 함수 (없어도 됨)
+     toast  안내 띠 함수
+     winMake 윈도우에서 고른 것(c)으로 직접 만드는 함수 (PC판 자체 방식이 있을 때, 없어도 됨) */
+(function(){
+const UA=navigator.userAgent;
+const WIN=/Windows NT/.test(UA)&&!/Android|iPhone|iPad/.test(UA);
+const AND=/Android/i.test(UA);
+const IOS=/iPhone|iPad|iPod/i.test(UA)||(/Macintosh/.test(UA)&&navigator.maxTouchPoints>1);
+const MAC=!IOS&&/Macintosh|Mac OS X/.test(UA);
+function lsG(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function b64(u){let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
+function u16(t){const u=new Uint8Array(t.length*2);for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);u[i*2]=c&255;u[i*2+1]=c>>8}return b64(u)}
+function q(x){return "'"+String(x).replace(/'/g,"''")+"'"}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+/* 윈도우: 고른 곳에 아이콘 바로가기를 만드는 PowerShell (작은 .bat 에 담아 한 번 열면 됨, 스스로 지워짐) */
+function winPs(o,c){const pref=/Edg\//.test(UA)?'edge':/Whale\//.test(UA)?'whale':'chrome';
+  return [
+"$ErrorActionPreference='SilentlyContinue'",
+"$url="+q(o.url),"$name="+q(o.name),"$pref="+q(pref),
+"$h=Join-Path $env:LOCALAPPDATA "+q(o.key+'_icon')+"; New-Item -ItemType Directory -Force $h | Out-Null",
+"Get-ChildItem $h -Filter '*.ico' | Remove-Item -Force",
+"$ico=Join-Path $h ('icon_'+(Get-Date -Format 'yyMMddHHmmss')+'.ico')",
+"try{[Net.ServicePointManager]::SecurityProtocol=[Net.SecurityProtocolType]::Tls12}catch{}",
+"Invoke-WebRequest -UseBasicParsing "+q(o.ico)+" -OutFile $ico",
+"$pf=$env:ProgramFiles;$px=${env:ProgramFiles(x86)};$la=$env:LOCALAPPDATA",
+"$c=@{chrome=@(\"$pf\\Google\\Chrome\",\"$px\\Google\\Chrome\",\"$la\\Google\\Chrome\");edge=@(\"$px\\Microsoft\\Edge\",\"$pf\\Microsoft\\Edge\");whale=@(\"$pf\\Naver\\Naver Whale\",\"$px\\Naver\\Naver Whale\",\"$la\\Naver\\Naver Whale\")};$n=@{chrome='chrome.exe';edge='msedge.exe';whale='whale.exe'}",
+"$exe=$null;foreach($k in @($pref,'chrome','edge','whale')){foreach($e in $c[$k]){$f=\"$e\\Application\\\"+$n[$k];if(!$exe -and (Test-Path $f)){$exe=$f}}}",
+"$ws=New-Object -ComObject WScript.Shell",
+"function Mk($p){$s=$ws.CreateShortcut($p);if($exe){$s.TargetPath=$exe;$s.Arguments='--app='+$url;$s.WorkingDirectory=Split-Path $exe}else{$s.TargetPath=$url};if(Test-Path $ico){$s.IconLocation=$ico+',0'};$s.Description=$name;$s.Save()}",
+"function Fp($w){Join-Path ([Environment]::GetFolderPath($w)) ($name+'.lnk')}",
+"$desk=Fp 'Desktop';$start=Fp 'Programs';$boot=Fp 'Startup'",
+"Remove-Item ($desk -replace 'lnk$','url'),($desk -replace 'lnk$','html') -Force",
+"$done=@();$tip=@()",
+c.desk?"Mk $desk;$done+='바탕화면'":"",
+(c.startpin||c.bar)?"Mk $start;$done+='시작 메뉴'":"",
+c.boot?"Mk $boot;$done+='켤 때 같이 시작'":"Remove-Item $boot -Force",
+"function Pin($re){try{$v=@((New-Object -ComObject Shell.Application).Namespace((Split-Path $start)).ParseName((Split-Path $start -Leaf)).Verbs()|?{($_.Name -replace '&','') -match $re});if($v.Count){$v[0].DoIt();return 1}}catch{};0}",
+c.startpin?"if(Pin '시작 화면에 고정|Pin to Start'){$done+='시작 화면 고정'}else{$tip+='시작 화면 고정: 시작 → 모든 앱 → 이 프로그램 오른쪽 단추 → [시작 화면에 고정]'}":"",
+c.bar?"if(Pin '작업 표시줄에 고정|Pin to taskbar'){$done+='작업 표시줄 고정'}else{$tip+='작업 표시줄 고정: 윈도우가 막습니다. 바탕화면 아이콘 오른쪽 단추 → [작업 표시줄에 고정] (윈도우 11은 [추가 옵션 표시] 안)'}":"",
+"ie4uinit.exe -show",
+"$m='만들었습니다: '+($done -join ', ');if($tip.Count){$m+=\"`n`n한 번만 직접 해 주세요:`n\"+($tip -join \"`n\")}",
+"$ws.Popup($m,0,$name,64)|Out-Null"
+  ].filter(Boolean).join('\r\n')}
+function winBat(o,c){return '@echo off\r\npowershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand '+u16(winPs(o,c))+'\r\n(goto) 2>nul & del "%~f0"\r\n'}
+function save(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'application/octet-stream'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{try{URL.revokeObjectURL(a.href);a.remove()}catch(e){}},3000)}
+
+function css(){if(document.getElementById('scpCss'))return;const s=document.createElement('style');s.id='scpCss';s.textContent=
+'#scpBox{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483000;display:flex;align-items:center;justify-content:center;font-family:inherit}'+
+'#scpBox .w{background:#fff;color:#17211c;border-radius:14px;padding:18px 20px;max-width:520px;width:92%;max-height:90vh;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}'+
+'#scpBox .t{font-size:19px;font-weight:700;margin-bottom:6px}'+
+'#scpBox label{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:17px;line-height:1.35}'+
+'#scpBox label.off{color:#8a8f8c}#scpBox label small{display:block;font-size:13px;color:#5b6660}'+
+'#scpBox input{width:22px;height:22px;flex:0 0 auto;margin-top:1px}'+
+'#scpBox .n{font-size:14px;color:#5b6660;margin:6px 0;line-height:1.45}'+
+'#scpBox .r{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}'+
+'#scpBox button{font-size:17px;padding:10px 18px;border-radius:10px;border:1px solid #b7c2bc;background:#f2f5f3;color:#17211c;cursor:pointer}'+
+'#scpBox button.go{background:#1e7a4c;border-color:#1e7a4c;color:#fff;font-weight:700}';document.head.appendChild(s)}
+
+/* 기기마다 고를 수 있는 것 (못 하는 것은 흐리게 두고 까닭을 적는다) */
+function items(){
+  if(WIN)return[
+    ['boot','컴퓨터 켤 때 같이 시작','윈도우를 켜면 저절로 열립니다',false,true],
+    ['startpin','시작 화면 고정','시작 메뉴에 넣고 시작 화면에 고정해 봅니다',true,true],
+    ['bar','작업 표시줄 고정','윈도우가 막으면 한 번 누르는 곳을 알려 드립니다',true,true],
+    ['desk','바탕화면 바로가기','바탕화면에 이 프로그램 아이콘을 만듭니다',true,true]];
+  if(AND)return[
+    ['boot','모바일 폰 켤 때 같이 시작','웹 화면은 안드로이드가 저절로 켜지 못하게 막습니다',false,false],
+    ['startpin','앱 목록에 넣기','설치하면 앱 목록에 함께 들어갑니다',true,true],
+    ['bar','홈 화면 아래 줄(독) 고정','안드로이드는 직접 끌어 놓아야 합니다. 만든 아이콘을 길게 눌러 아래 줄로 옮겨 주세요',false,false],
+    ['desk','홈 화면 아이콘','홈 화면에 이 프로그램 아이콘을 만듭니다',true,true]];
+  if(IOS)return[
+    ['boot','모바일 폰 켤 때 같이 시작','아이폰·아이패드는 허락하지 않습니다',false,false],
+    ['startpin','앱 보관함에 넣기','홈 화면 아이콘을 만들면 함께 들어갑니다',true,false],
+    ['bar','홈 화면 아래 줄(독) 고정','만든 아이콘을 길게 눌러 아래 줄로 옮겨 주세요',false,false],
+    ['desk','홈 화면 아이콘','홈 화면에 이 프로그램 아이콘을 만듭니다',true,true]];
+  return[
+    ['boot','컴퓨터 켤 때 같이 시작',MAC?'설치 뒤 Dock 아이콘 오른쪽 단추 → [옵션] → [로그인 시 열기]':'설치 뒤 시스템 설정에서 고를 수 있습니다',false,false],
+    ['startpin','앱 목록(Launchpad)에 넣기','설치 창이 뜨면 앱 목록에 들어갑니다',true,true],
+    ['bar','Dock(작업 표시줄) 고정','설치 뒤 Dock 아이콘 오른쪽 단추 → [옵션] → [Dock에 유지]',false,false],
+    ['desk','바탕화면 바로가기','바탕화면에 이 프로그램 바로가기를 만듭니다',true,true]]}
+
+const SCP={o:null,
+  init(o){SCP.o=o;css();if(o.btn){o.btn.style.display='';o.btn.textContent='📌 바탕화면 바로가기';
+    o.btn.title='2초 머무르면 나오는 설명: 누르면 "설치하시겠습니까?"를 묻고, 컴퓨터(모바일 폰) 켤 때 같이 시작 · 시작 화면 고정 · 작업 표시줄(홈 화면) 고정 · 바탕화면 바로가기 가운데 원하는 것을 체크로 골라 한 번에 만듭니다. 이미 있으면 새 아이콘으로 바꿉니다';
+    o.btn.onclick=SCP.open}},
+  open(){const o=SCP.o,made=!!lsG(o.key+'_sc_made');css();
+    const old=document.getElementById('scpBox');if(old)old.remove();
+    const box=document.createElement('div');box.id='scpBox';
+    let saved={};try{saved=JSON.parse(lsG(o.key+'_sc_pick')||'{}')}catch(e){}
+    box.innerHTML='<div class="w"><div class="t">📌 '+esc(o.name)+(made?'<br>바로가기를 새 아이콘으로 바꾸시겠습니까?':'<br>바탕화면 바로가기를 설치하시겠습니까?')+'</div>'+
+      '<div class="n">원하는 것을 체크하고 [설치]를 눌러 주세요.</div>'+
+      items().map(([k,t,s,on,can])=>'<label class="'+(can?'':'off')+'"><input type="checkbox" data-k="'+k+'"'+(can?((k in saved?saved[k]:on)?' checked':''):' disabled')+'><span>'+esc(t)+'<small>'+esc(s)+'</small></span></label>').join('')+
+      (WIN?'<div class="n">[설치]를 누르면 작은 설치 파일을 받습니다. 받은 파일을 한 번 열면 고른 곳에 아이콘이 생기고, 파일은 스스로 지워집니다.</div>':'')+
+      '<div class="r"><button class="go" id="scpGo">'+(made?'새 아이콘으로 설치':'설치')+'</button><button id="scpNo">취소</button></div></div>';
+    document.body.appendChild(box);
+    box.addEventListener('click',e=>{if(e.target===box)box.remove()});
+    document.getElementById('scpNo').onclick=()=>box.remove();
+    document.getElementById('scpGo').onclick=()=>{const c={};box.querySelectorAll('input[data-k]').forEach(i=>{if(!i.disabled)c[i.dataset.k]=i.checked});
+      lsS(o.key+'_sc_pick',JSON.stringify(c));box.remove();SCP.make(c)}},
+  make(c){const o=SCP.o,t=o.toast||(()=>{});
+    if(!c.desk&&!c.startpin&&!c.bar&&!c.boot){t('고른 것이 없어 아무것도 만들지 않았습니다',5000);return}
+    lsS(o.key+'_sc_made','1');if(o.iconV)lsS(o.key+'_icon_v',o.iconV);
+    if(WIN&&o.winMake){o.winMake(c);return}
+    if(WIN){t('설치 파일을 만드는 중… 100%가 되면 받은 파일을 한 번 열어 주세요',6000);
+      save((o.file||o.key)+'_shortcut.bat',winBat(o,c));
+      setTimeout(()=>t('✔ 100% 준비됨. 받은 '+(o.file||o.key)+'_shortcut 파일을 한 번 열면 고른 곳에 아이콘이 생깁니다',12000),900);return}
+    if(c.desk||c.startpin){if(o.prompt&&o.prompt())return;if(o.phone){o.phone();return}}
+    t('이 기기에서는 고른 것을 웹이 대신 할 수 없습니다. 안내대로 한 번만 직접 해 주세요',8000)}};
+window.SCP=SCP;
+})();
+
+SCP.init({name:'자금장부',url:'',key:'fb1',btn:null,toast:toast,winMake:c=>{if(scOk())makeShortcut(c);else toast('PC용 자금장부 html 파일로 열었을 때 만들 수 있습니다 (지금은 모바일 폰 연결 화면)',8000)},phone:()=>toast('모바일 폰 앱을 설치하면 앱 목록과 홈 화면에 자금장부 아이콘이 생깁니다',8000)});
+$('#scTop').onclick=()=>{if(A&&A.scPick&&!PC){A.scPick();return}if(A&&!PC&&A.pinShortcut){pinHome();return}SCP.open()};
 /* 079: 2초마다 맞춘다 (모바일 폰을 못 찾는 동안에도 기억한 주소는 2초마다, 같은 와이파이 찾기는 1분에 한 번) */
 if(PC&&!LAN){setInterval(()=>{if(syncCfg.addr||syncCfg.scan)pcSync()},2000);setTimeout(()=>pcSync(),800)}
 
@@ -1310,7 +1445,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='094';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='095';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
