@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.105</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver0.106</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -174,7 +174,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.13',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.14',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -420,8 +420,19 @@ function banner(){
   if(days<30)return '';
   return `<div class="banner">${last?'마지막으로 엑셀을 보낸 지 '+days+'일 지났습니다.':'아직 엑셀로 보낸 적이 없습니다.'} ${PC?'브라우저 기록을 지워도 장부가 남도록 [보내기] 탭에서 엑셀로 저장해 두세요.':'모바일 폰을 잃어버려도 장부가 남도록 [보내기] 탭에서 PC나 나와의 채팅으로 한 번 보내 두세요.'}</div>`;
 }
+/* 0.106: 빈 장부일 때 [🤝 함께 쓰기 연결하기] — 초대(받기 페이지에서 기억해 둔 것)를 찾아 숫자 6자리만 물음 */
+function joinCard(){if(cloud.on&&cloud.key)return `<div class="card" style="border:2px solid #2b5fa8"><b style="font-size:18px">🤝 함께 쓰는 장부에 연결되어 있습니다</b><div class="hint" style="margin:6px 0">장부를 받아 오는 중이거나 아직 받지 못했습니다. ${esc(cloudSt.t||'')}</div><button class="btn big" id="jAgain">⟳ 지금 다시 받기</button></div>`;
+  return `<div class="card" style="border:3px solid #2e7d32;background:#f1f8e9"><b style="font-size:19px">🤝 다른 기기와 같은 장부를 쓰시나요?</b><div class="hint" style="margin:6px 0;line-height:1.6">PC나 다른 모바일 폰에서 쓰던 자금장부가 있으면 아래 단추를 누르고 <b>숫자 6자리</b>만 넣으세요. 장부가 그대로 들어옵니다.</div><button class="btn big green" id="jGo" style="font-size:20px;padding:16px">🤝 함께 쓰기 연결하기</button></div>`}
+function jBar(p,t,bad){let b=document.getElementById('jBar');if(!b){b=document.createElement('div');b.id='jBar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#123456;color:#fff;font-size:16px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.4)';document.body.appendChild(b)}
+  b.innerHTML='<div>'+esc(t)+' <b>'+p+'%</b></div><div style="height:8px;background:#ffffff40;border-radius:4px;margin-top:6px"><div style="height:8px;width:'+p+'%;background:'+(bad?'#e57373':'#81c784')+';border-radius:4px"></div></div>';clearTimeout(b._t);if(p>=100)b._t=setTimeout(()=>b.remove(),bad?12000:6000)}
+async function joinClip(){let t='';try{if(A&&A.pasteText)t=String(A.pasteText()||'')}catch(e){}if(!t&&!(A&&A.pasteText)){try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}}return String(t||'')}
+/* 초대는 찾는 즉시 이 기기에 기억 (나중에 숫자 6자리를 복사해 클립보드가 바뀌어도 그대로) */
+async function joinFind(){const t=await joinClip();if(/FBINV1\./.test(t)){const v=invNorm(t);try{localStorage.setItem('fb1_pendinv',v)}catch(e){}return v}return localStorage.getItem('fb1_pendinv')||''}
+async function joinPeek(){if(!(A&&A.pasteText&&!A.isPC))return;if(LAN||(cloud.on&&cloud.key)||st.con.length||st.tx.length)return;const t=await joinClip();if(/FBINV1\./.test(t)){try{localStorage.setItem('fb1_pendinv',invNorm(t))}catch(e){}}}
+async function joinGo(){const inv=await joinFind();if(inv){inviteIn(inv);return}inviteIn('',true)}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#jGo,#jAgain');if(!b)return;if(b.id==='jGo')joinGo();else{toast('함께 쓰는 장부를 받는 중입니다');cloudEtag='';cloudSync(true).then(()=>{render();toast(cloudSt.k==='ok'?'장부를 받았습니다 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':(cloudSt.t||'우편함을 확인하지 못했습니다'))})}});
 function vSum(){
-  if(!st.con.length&&!st.tx.length)return `<div class="card"><b>처음 쓰시는 순서</b><br><br>1. [통장] 탭에서 우리 회사 통장과 상대방 통장을 등록합니다.<br>2. [계약] 탭에서 빌리거나 빌려준 건을 한 건씩 만듭니다.<br>3. 돈이 오갈 때마다 [거래] 탭에서 + 를 눌러 적습니다.<br><br>먼저 둘러보시려면 [보내기] 탭의 [예시 자료 넣기]를 누르세요.</div>`;
+  if(!st.con.length&&!st.tx.length&&!LAN)return joinCard()+`<div class="card"><b>처음 쓰시는 순서</b><br><br>1. [통장] 탭에서 우리 회사 통장과 상대방 통장을 등록합니다.<br>2. [계약] 탭에서 빌리거나 빌려준 건을 한 건씩 만듭니다.<br>3. 돈이 오갈 때마다 [거래] 탭에서 + 를 눌러 적습니다.<br><br>먼저 둘러보시려면 [보내기] 탭의 [예시 자료 넣기]를 누르세요.</div>`;
   let bor=0,len=0,yi=0,yo=0;const y=today().slice(0,4);const rows=[];
   st.con.forEach(c=>{const r=calc(c);if(c.kind==='대여')len+=r.bal;else bor+=r.bal;rows.push([c,r])});
   st.tx.forEach(t=>{if(t.date.slice(0,4)!==y)return;if(t.what==='이자냄')yo+=num(t.amt);if(t.what==='이자받음')yi+=num(t.amt)});
@@ -1048,14 +1059,14 @@ function inviteOut(){if(!cloud.on||!cloud.key){alert('먼저 [우편함 켜기]�
     const ready=invMake(code).then(t=>{txt=invText(t);window.__inv=txt;return txt});
     if($('#iApk'))$('#iApk').onclick=()=>{if(!A.shareApk('fundbook_'+FNUM+'.apk'))toast('앱 파일을 꺼내지 못했습니다')};
     $('#iTxt').onclick=async()=>{const t=await ready;if(A&&A.shareText)A.shareText(t);else{if(A&&A.copyText)A.copyText(t);else if(navigator.clipboard)await navigator.clipboard.writeText(t).catch(()=>{});toast('초대장을 복사했습니다. 카톡 등에 붙여넣어 보내 주세요')}}})}
-function inviteIn(pre){pre=typeof pre==='string'?pre:'';
-  open(`<h3>${pre?'자금장부 함께 쓰기 초대':'초대장으로 함께 쓰기'}</h3><div class="hint" style="line-height:1.6">${pre?'<b style="color:#2e7d32;font-size:16px">✔ 초대를 받았습니다.</b> 따로 받은 숫자 6자리만 넣어 주세요. 그다음부터는 이 기기에서 고친 것과 보낸 분이 고친 것이 몇 초 안에 서로 들어갑니다.':'받은 초대장 글을 붙여넣고, 따로 전해 받은 숫자 6자리를 넣어 주세요. 그다음부터는 이 기기에서 고치거나 지운 기록이 같은 장부를 쓰는 다른 기기에도 들어갑니다.'}</div>
+function inviteIn(pre,nf){pre=typeof pre==='string'?pre:'';
+  open(`<h3>${pre?'자금장부 함께 쓰기 초대':'초대장으로 함께 쓰기'}</h3><div class="hint" style="line-height:1.6">${pre?'<b style="color:#2e7d32;font-size:16px">✔ 초대를 받았습니다.</b> 따로 받은 숫자 6자리만 넣어 주세요. 그다음부터는 이 기기에서 고친 것과 보낸 분이 고친 것이 몇 초 안에 서로 들어갑니다.':''+(nf?'<b style="color:#b23b1e">이 모바일 폰에서 초대를 찾지 못했습니다.</b> 문자·플로우로 받은 초대 주소를 한 번 누르고 받기 페이지의 ② [앱에서 함께 쓰기 열기]를 누르면 숫자 6자리만 넣으면 됩니다. 또는 초대 주소를 아래에 붙여넣어 주세요.':'받은 초대장 글을 붙여넣고, 따로 전해 받은 숫자 6자리를 넣어 주세요.')+' 그다음부터는 이 기기에서 고치거나 지운 기록이 같은 장부를 쓰는 다른 기기에도 들어갑니다.'}</div>
   <div style="${pre?'display:none':''}"><label>초대장</label><textarea id="iTx" rows="4" style="width:100%;font-size:13px" placeholder="자금장부 초대장입니다. ... FBINV1. 로 시작하는 글">${esc(pre)}</textarea>
   <button type="button" class="btn gray" id="iPaste" style="width:100%;margin:6px 0">붙여넣기</button></div>
   <label>숫자 6자리</label><input id="iCode" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="123456" style="${pre?'font-size:28px;letter-spacing:6px;text-align:center':''}">
   <label>이 기기 이름 (장부를 마지막으로 고친 곳에 나옵니다)</label><input id="iNm" maxlength="12" value="${esc(cloud.nm||'')}" placeholder="예: 경리부">
   <div id="iMsg" style="color:#b23b1e;font-size:14px;min-height:20px;margin-top:6px"></div>
-  <button class="btn big" id="iGo">함께 쓰기 시작</button><button class="btn big gray" id="eC">닫기</button>`,()=>{$('#eC').onclick=close;if(pre)setTimeout(()=>{try{$('#iCode').focus()}catch(e){}},300);
+  <button class="btn big" id="iGo">함께 쓰기 시작</button><button class="btn big gray" id="eC">닫기</button>`,()=>{$('#eC').onclick=close;if(pre)setTimeout(async()=>{try{const t=(await joinClip()).replace(/\s/g,'');if(/^\d{6}$/.test(t)&&!$('#iCode').value){$('#iCode').value=t;$('#iMsg').style.color='#2e7d32';$('#iMsg').textContent='복사해 둔 숫자 6자리를 넣었습니다. 맞으면 [함께 쓰기 시작]을 누르세요'}else $('#iCode').focus()}catch(e){}},300);
   $('#iPaste').onclick=async()=>{let t='';if(A&&A.pasteText)t=A.pasteText();else if(navigator.clipboard)t=await navigator.clipboard.readText().catch(()=>'');if(t)$('#iTx').value=t;else toast('복사해 둔 글이 없습니다. 초대장을 길게 눌러 복사해 주세요')};
   $('#iGo').onclick=async()=>{const msg=t=>{$('#iMsg').textContent=t},code=$('#iCode').value.replace(/\D/g,'');
     if(!/FBINV1\./.test($('#iTx').value)){msg('초대장 글이 없습니다. 받은 글 전체를 붙여넣어 주세요');return}
@@ -1064,8 +1075,8 @@ function inviteIn(pre){pre=typeof pre==='string'?pre:'';
     if(cloud.on&&cloud.key===c.key&&cloud.tok===c.tok){const nm=$('#iNm').value.trim();if(nm!==(cloud.nm||'')){cloud.nm=nm;saveCloud()}msg('');close();toast('이미 같은 장부를 함께 쓰고 있습니다');render();return}
     if(cloud.on&&cloud.key&&!confirm('지금 다른 우편함을 쓰고 있습니다. 초대받은 장부의 우편함으로 바꿀까요?')){msg('');return}
     const n=st.tx.length+st.con.length+st.acc.length;if(n&&!confirm('이 기기에 있던 기록(계약 '+st.con.length+'건, 거래 '+st.tx.length+'건, 통장 '+st.acc.length+'개)도 함께 쓰는 장부에 합쳐집니다. 합칠까요?\n\n예시 자료라면 [취소]를 누르고 [모두 지우기]를 한 뒤 다시 해 주세요.')){msg('');return}
-    cloud={on:1,repo:c.repo,tok:c.tok,key:c.key,t:c.t||0,nm:$('#iNm').value.trim()};saveCloud();cloudSha='';cloudEtag='';cloudFp='';cloudSt={k:'',t:'',at:0};
-    msg('');close();toast('초대장을 열었습니다. 장부를 받아 오는 중입니다');await cloudSync(true);render();toast(cloudSt.k==='ok'?'함께 쓰는 장부를 받았습니다 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':(cloudSt.t||'우편함을 확인하지 못했습니다'))}})}
+    cloud={on:1,repo:c.repo,tok:c.tok,key:c.key,t:c.t||0,nm:$('#iNm').value.trim()};saveCloud();try{localStorage.removeItem('fb1_pendinv')}catch(e){}cloudSha='';cloudEtag='';cloudFp='';cloudSt={k:'',t:'',at:0};
+    msg('');close();jBar(15,'① 초대 확인 ✔ → ② 함께 쓰는 장부 받는 중');let jp=15;const jt=setInterval(()=>{jp=Math.min(90,jp+5);jBar(jp,'② 함께 쓰는 장부 받는 중')},400);await cloudSync(true);clearInterval(jt);render();jBar(100,cloudSt.k==='ok'?'✔ 장부 받음 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':'⚠ '+(cloudSt.t||'우편함을 확인하지 못했습니다'),cloudSt.k!=='ok');toast(cloudSt.k==='ok'?'함께 쓰는 장부를 받았습니다 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':(cloudSt.t||'우편함을 확인하지 못했습니다'))}})}
 /* 086: 바탕화면·홈 화면 바로가기 */
 function scBrowser(){const u=navigator.userAgent;if(/Edg\//.test(u))return 'edge';if(/Whale\//.test(u))return 'whale';if(/Chrome\//.test(u))return 'chrome';return ''}
 function scName(){return {edge:'엣지',whale:'웨일',chrome:'크롬'}[scBrowser()]||'기본 브라우저'}
@@ -1760,7 +1771,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='105';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='106';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
@@ -1828,7 +1839,7 @@ undoBase();undoBtns();
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.cno');document.querySelectorAll('.cno.on').forEach(x=>{if(x!==c)x.classList.remove('on')});if(c&&!c.closest('.item'))c.classList.toggle('on')});
 /* 1.0.1: 다른 앱에서 [공유]·[다른 앱으로 열기]로 받은 파일 */
 /* 0.100: 앱 연결(fundbook://join)이나 웹 주소(#j=)로 들어온 함께 쓰기 초대 */
-setTimeout(()=>{try{let j=A&&A.takeJoin?A.takeJoin():'';const h=location.hash.match(/[#&]j=([^&]+)/);if(!j&&h){j=decodeURIComponent(h[1]);history.replaceState(null,'',location.pathname+location.search)}if(j)window.fbJoin(j)}catch(e){}},600);
+setTimeout(()=>{try{let j=A&&A.takeJoin?A.takeJoin():'';const h=location.hash.match(/[#&]j=([^&]+)/);if(!j&&h){j=decodeURIComponent(h[1]);history.replaceState(null,'',location.pathname+location.search)}if(j){try{localStorage.setItem('fb1_pendinv',invNorm(j))}catch(e){}window.fbJoin(j)}else joinPeek()}catch(e){}},600);
 setTimeout(()=>{const b=A&&A.takeIncoming?A.takeIncoming():'';if(b)window.onPickedFile(b)},300);
 /* 1.3.8 (070): 탭·단추·고르기 칸에도 마우스를 대면(모바일 폰은 길게 누르면) 영어 원어와 어원·유래·현대 쓰임새·음차 말풍선 */
 const WORDS={
