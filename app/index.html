@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.104</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver0.105</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -174,7 +174,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.12',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.13',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -1295,7 +1295,7 @@ ADMLOCK.init({name:'자금장부',ns:'fb',toast:(t,ms)=>toast(t,ms),get:()=>{try
 (function(){
   if(typeof LAN!=='undefined'&&LAN)return;
   const AL=window.ADMLOCK;if(!AL)return;const SK='fb1_open',IDLE=30*1000; /* 0.102: 30초 넘게 다른 화면에 있다 돌아와도 다시 물음 */let hidAt=0,box=null;
-  const isApp=!!(window.AdmBio&&window.AdmBio.bioAsk);
+  const isApp=!!(window.AdmBio&&window.AdmBio.bioAsk)||/Android|iPhone|iPad|Mobile/.test(navigator.userAgent); /* 0.105: 글 표현용 — 모바일 폰 웹판도 '지문'으로 안내 */
   /* 0.102: 연 상태는 이 화면 메모리에만 둠 → 새로 켜거나 새로 고침(F5)해도 다시 물음 */
   try{sessionStorage.removeItem('alk_fb_unlk')}catch(e){}let unH='';const unlocked=()=>{const c=AL.cfg();return !!(c&&unH===c.h)};const setUn=h=>{unH=h||''};try{sessionStorage.removeItem(SK)}catch(e){}
   const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1319,15 +1319,34 @@ ADMLOCK.init({name:'자금장부',ns:'fb',toast:(t,ms)=>toast(t,ms),get:()=>{try
     const q=cover('<h3>🔒 자금장부 열기</h3><div class="alk-note">'+(bio?'지문을 대거나 ':'')+'비밀번호를 넣으면 장부가 열립니다.</div>'+
       (bio?'<button class="alk-b b" id="olBio" style="width:100%;margin:10px 0 4px;font-size:20px;padding:16px">👆 '+(isApp?'지문으로 열기':'Windows Hello(지문·얼굴·PIN)로 열기')+'</button>':'')+
       '<label>비밀번호<input id="olP" type="password" autocomplete="current-password"></label><label style="font-size:14px"><input type="checkbox" id="olSee"> 비밀번호 보기</label>'+
-      '<div class="alk-msg" id="olMsg"></div><div class="alk-row"><button class="alk-b" id="olGo">🔓 열기</button></div>');
+      '<div class="alk-msg" id="olMsg"></div><div class="alk-row"><button class="alk-b" id="olGo">🔓 열기</button></div>'+
+      '<button class="alk-b" id="olAdd" style="width:100%;margin-top:10px;background:#6a4ca0">👆＋ 지문 추가</button><div class="alk-note" style="margin-top:4px">비밀번호를 넣고 누르면 '+(isApp?'이 모바일 폰의 지문':'이 PC의 Windows Hello(지문·얼굴·PIN)')+'을 등록해 다음부터 지문으로 엽니다.</div><div id="olFp"></div>');
     const p=q('#olP'),m=q('#olMsg'),gb=q('#olGo');let tm=0;q('#olSee').onchange=ev=>{p.type=ev.target.checked?'text':'password'};
     const tick=()=>{if(!box){clearInterval(tm);return}const L=AL.lockLeft();if(L>0){const s=Math.ceil(L/1000);m.textContent=(AL.botLeft()>0?'⛔ 기계 접근으로 보고 막았습니다. ':'⛔ 비밀번호를 '+c.n+'번 틀려 ')+Math.floor(s/60)+'분 '+(s%60)+'초 동안 넣을 수 없습니다';p.disabled=gb.disabled=true}else if(gb.disabled&&gb.textContent!=='확인 중…'){m.textContent='';p.disabled=gb.disabled=false}};
     tick();tm=setInterval(tick,1000);
     const ok=()=>{AL.failS({});clearInterval(tm);done(c);offer()};
     const go=async()=>{if(AL.lockLeft()>0)return;if(AL.rate('pw',5,30)>0){tick();return}const a=p.value;if(!a){m.textContent='비밀번호를 넣어 주세요';return}
       PWS.clear(box);gb.disabled=true;gb.textContent='확인 중…';let h='';try{h=await AL.hash(a,c.s)}catch(er){}gb.textContent='🔓 열기';gb.disabled=false;
-      if(h===c.h){ok();return}const f=AL.failG();f.n=(f.n||0)+1;p.value='';
+      if(h===c.h){ok();return}bad()};
+    const bad=()=>{const f=AL.failG();f.n=(f.n||0)+1;p.value='';
       if(f.n>=c.n){f.n=0;f.until=Date.now()+c.m*60000;AL.failS(f);tick()}else{AL.failS(f);m.textContent='비밀번호가 맞지 않습니다 ('+f.n+'/'+c.n+'번 틀림, '+c.n+'번 틀리면 '+c.m+'분 동안 막힘)';p.focus()}};
+    /* 0.105 [👆＋ 지문 추가]: 주인만 추가하도록 비밀번호 확인 → 지문(Windows Hello) 등록 → 열림. 기기에 지문이 없으면 등록 화면 안내 */
+    const fpBox=q('#olFp'),ab=q('#olAdd');
+    const fpNone=()=>{const set=isApp&&window.AdmBio&&window.AdmBio.bioSettings,win=/Windows/.test(navigator.userAgent);
+      fpBox.innerHTML='<div class="alk-note" style="background:#fff4e0;border-radius:8px;padding:8px;margin-top:8px">이 기기에 등록된 지문'+(isApp?'':'(Windows Hello)')+'이 없습니다. 먼저 기기에 지문을 등록한 뒤 다시 [👆＋ 지문 추가]를 눌러 주세요.'+
+        (set?'<button class="alk-b b" id="olSet" style="width:100%;margin-top:8px">⚙ 모바일 폰 지문 등록 화면 열기</button>':win?'<br><a href="ms-settings:signinoptions" style="font-weight:700">⚙ Windows 설정 → 로그인 옵션 열기</a> (지문 인식 또는 PIN을 설정)':'<br>기기 설정 → 보안(생체 인식)에서 지문을 등록해 주세요.')+'</div>';
+      const sb=fpBox.querySelector('#olSet');if(sb)sb.onclick=()=>{let r='';try{r=String(window.AdmBio.bioSettings())}catch(e){r='err'}if(!/^ok|^security/.test(r))m.textContent='설정 화면을 열지 못했습니다: '+r}};
+    const addFp=async()=>{if(AL.lockLeft()>0)return;const a=p.value;fpBox.innerHTML='';
+      if(!a){m.textContent='지문을 추가하려면 먼저 위 칸에 비밀번호를 넣고 [👆＋ 지문 추가]를 눌러 주세요 (주인만 추가할 수 있게)';p.focus();return}
+      if(AL.rate('pw',5,30)>0){tick();return}
+      PWS.clear(box);ab.disabled=true;ab.textContent='비밀번호 확인 중…';let h='';try{h=await AL.hash(a,c.s)}catch(er){}ab.textContent='👆＋ 지문 추가';ab.disabled=false;
+      if(h!==c.h){bad();return}AL.failS({});
+      if(!(await AL.bioCan())){m.textContent='';fpNone();return}
+      m.textContent=isApp?'지문을 대 주세요…':'Windows Hello 창에서 지문·얼굴·PIN으로 확인해 주세요…';ab.disabled=true;
+      const r=await AL.bioEnroll();ab.disabled=false;
+      if(r){m.textContent='';toast('✔ 지문을 추가했습니다. 다음부터 [👆 '+(isApp?'지문으로 열기':'Windows Hello로 열기')+']로 엽니다'+(isApp?' (다른 손가락은 모바일 폰 설정에서 더 등록하면 함께 쓰입니다)':''),10000);clearInterval(tm);done(c);return}
+      m.textContent='지문을 추가하지 못했습니다. 다시 [👆＋ 지문 추가]를 누르거나 [🔓 열기]로 여세요.'};
+    ab.onclick=addFp;
     gb.onclick=go;p.onkeydown=ev=>{if(ev.key==='Enter')go()};
     const bb=q('#olBio');if(bb){const fb=async()=>{if(AL.lockLeft()>0)return;bb.disabled=true;const r=await AL.bioAsk(false);bb.disabled=false;if(r.ok){ok();return}if(r.m&&r.m!=='cancel')m.textContent='지문으로 열지 못했습니다 (비밀번호로 열어 주세요)'};bb.onclick=fb;setTimeout(fb,350)}
     else setTimeout(()=>{if(box&&!p.disabled)p.focus()},80)}
@@ -1741,7 +1760,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='104';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='105';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
