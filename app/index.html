@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.100</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver0.103</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -55,7 +55,7 @@ A.hash=async(pw,s)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder
 A.cfg=()=>{try{const c=A.o.get();return c&&c.h&&c.s?c:null}catch(e){return null}};
 A.trustG=()=>lg('trust',null);
 A.trustS=(h,days)=>{if(!days){ls('trust',null);return}ls('trust',{h,until:days<0?0:Date.now()+days*86400000,days})};
-A.trusted=()=>{const c=A.cfg(),t=A.trustG();return !!(c&&t&&t.h===c.h&&(!t.until||t.until>Date.now()))};
+A.trusted=()=>false; /* 자금장부 0.102: 이 기기 기억하기 없음 (대표님 지시: 들어갈 때마다 비밀번호) */
 A.ok=()=>{const c=A.cfg();return !c||A.trusted()||sg('unlk')===c.h};
 A.lock=()=>ss('unlk',null);
 
@@ -99,9 +99,8 @@ A.ask=function(what){const c=A.cfg();return new Promise(done=>{
    (A.bioOn()?'<button class="alk-b b" id="alkBio" style="width:100%;margin:10px 0 2px;font-size:19px">👆 지문으로 열기</button><div class="alk-note" style="text-align:center">또는 아래에 비밀번호를 두 번 넣으세요</div>':'')+
    '<label>관리자 비밀번호<input id="alkP1" type="password" autocomplete="current-password"></label><label>한 번 더<input id="alkP2" type="password" autocomplete="off"></label>'+
    '<label style="font-size:14px"><input type="checkbox" id="alkSee"> 비밀번호 보기</label>'+
-   '<label style="font-size:15px" title="관리자 본인의 PC·모바일 폰이면 [계속]을 고르세요. 그 기기에서는 다음부터 묻지 않습니다. 직원과 같이 쓰는 기기면 [하지 않음]을 고르세요.">이 기기 기억하기 <select id="alkTrust">'+
-   [[-1,'계속 (관리자 본인 기기)'],[30,'30일'],[7,'7일'],[1,'1일'],[0,'하지 않음 (열 때마다 묻기)']].map(x=>'<option value="'+x[0]+'"'+(x[0]===(A.o.shared?0:-1)?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></label>'+
-   '<div class="alk-note">관리자 본인 기기면 [계속], 직원과 같이 쓰는 기기면 [하지 않음]을 고르세요.</div><div class="alk-msg" id="alkMsg"></div>'+
+   '<input type="hidden" id="alkTrust" value="0">'+
+   '<div class="alk-msg" id="alkMsg"></div>'+
    '<div class="alk-row"><button class="alk-b" id="alkGo">🔓 들어가기</button><button class="alk-b g" data-no>닫기</button></div>');
   const q=s=>w.querySelector(s),p1=q('#alkP1'),p2=q('#alkP2'),msg=q('#alkMsg'),go=q('#alkGo');let tm=0;
   const end=v=>{clearInterval(tm);w.remove();done(v)};
@@ -115,7 +114,7 @@ A.ask=function(what){const c=A.cfg();return new Promise(done=>{
   const bb=q('#alkBio');if(bb){const bio=async()=>{if(A.lockLeft()>0)return;bb.disabled=true;const r=await A.bioAsk(false);bb.disabled=false;if(r.ok){A.failS({});ss('unlk',c.h);keep();end(true);return}if(r.m&&r.m!=='cancel')msg.textContent='지문으로 열지 못했습니다: '+r.m+' (비밀번호로 열어 주세요)'};bb.onclick=bio;setTimeout(bio,300)}
   else setTimeout(()=>{if(!p1.disabled)p1.focus()},60);
   const tryGo=async()=>{if(A.lockLeft()>0)return;if(A.rate('pw',5,30)>0){tick();return}const a=p1.value,b=p2.value;if(!a||!b){msg.textContent='두 칸 모두 넣어 주세요';return}
-    go.disabled=true;go.textContent='확인 중…';let h='';try{h=await A.hash(a,c.s)}catch(e){}go.textContent='🔓 들어가기';go.disabled=false;
+    p1.value=p2.value='';try{delete p1.dataset.typed;delete p2.dataset.typed}catch(e){}go.disabled=true;go.textContent='확인 중…';let h='';try{h=await A.hash(a,c.s)}catch(e){}go.textContent='🔓 들어가기';go.disabled=false;
     if(a===b&&h===c.h){ok();return}
     const f=A.failG();f.n=(f.n||0)+1;p1.value=p2.value='';
     if(f.n>=c.n){f.n=0;f.until=Date.now()+c.m*60000;A.failS(f);tick()}
@@ -149,7 +148,7 @@ A.open=async function(){const c=A.cfg();if(c&&!(await A.need('관리자 비밀�
   q('#alkSave').onclick=async()=>{const p1=q('#alkN1').value,p2=q('#alkN2').value,N=+q('#alkN').value,M=+q('#alkM').value;
     if(!c&&p1.length<4){toast('새 비밀번호를 4자 이상 넣어 주세요',6000);return}if(p1&&p1.length<4){toast('새 비밀번호는 4자 이상입니다',6000);return}
     if(p1!==p2){toast('새 비밀번호 두 칸이 서로 다릅니다',6000);return}
-    const x=Object.assign({},c||{});if(p1){x.s=b64(rnd(16));x.h=await A.hash(p1,x.s)}x.n=N;x.m=M;x.at=new Date().toISOString();
+    q('#alkN1').value=q('#alkN2').value='';const x=Object.assign({},c||{});if(p1){x.s=b64(rnd(16));x.h=await A.hash(p1,x.s)}x.n=N;x.m=M;x.at=new Date().toISOString();
     try{await A.o.put(x)}catch(e){toast('저장하지 못했습니다: '+(e&&e.message||e),9000);return}
     ss('unlk',x.h);if(A.trustG())A.trustS(x.h,A.trustG().days||-1);A.failS({});w.remove();toast('✔ 관리자 비밀번호를 저장했습니다 ('+N+'번 틀리면 '+M+'분 막힘). '+A.W+' 관리자 기능은 이제 두 번 넣어야 열립니다',10000);if(p1&&!c)offerBio()};
   if(q('#alkOff'))q('#alkOff').onclick=async()=>{if(!(await confirmBox('비밀번호 끄기','관리자 비밀번호를 끌까요? 그러면 누구나 '+A.W+' 관리자 기능을 쓸 수 있습니다.','끄기')))return;
@@ -172,7 +171,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.8',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.11',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -938,8 +937,8 @@ function updBar(t,p){let o=$('#updBar');if(!o){o=document.createElement('div');o
 function updEditing(){const a=document.activeElement;return $('#sheet').classList.contains('on')||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 function updAuto(j){if(updBusy)return;if(updEditing()){updBar('새 판 '+VN(j.v)+'이 있습니다. 적고 계신 것을 마치면 저절로 바뀝니다. (장부는 그대로)',0);setTimeout(()=>updAuto(j),4000);return}updGo(j,true)}
 async function updFetchP(name,size,v){const r=await updResp(name);if(!r.ok)throw new Error('http'+r.status);
-  const tot=+size||+r.headers.get('content-length')||0;if(!r.body||!r.body.getReader){const b=new Uint8Array(await r.arrayBuffer());updBar('① 새 판 '+v+' 받는 중 100%',100);return b}
-  const rd=r.body.getReader(),parts=[];let got=0;for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);got+=x.value.length;const p=tot?Math.min(99,Math.floor(got*100/tot)):0;updBar('① 새 판 '+v+' 받는 중 '+p+'%',p)}
+  const tot=+size||+r.headers.get('content-length')||0;if(!r.body||!r.body.getReader){const b=new Uint8Array(await r.arrayBuffer());updBar('① 새 판 '+VN(v)+' 받는 중 100%',100);return b}
+  const rd=r.body.getReader(),parts=[];let got=0;for(;;){const x=await rd.read();if(x.done)break;parts.push(x.value);got+=x.value.length;const p=tot?Math.min(99,Math.floor(got*100/tot)):0;updBar('① 새 판 '+VN(v)+' 받는 중 '+p+'%',p)}
   const b=new Uint8Array(got);let o=0;for(const q of parts){b.set(q,o);o+=q.length}return b}
 window.onUpdInst=function(p,t){if(p<0){updBar(null);toast(t||'새 버전으로 바꾸지 못했습니다. 다음에 켤 때 다시 합니다',7000);return}updBar(t||('① 새 판 100% 받음 ✔ → ② 설치 중 '+p+'%'),p)};
 setTimeout(()=>{try{const d=localStorage.getItem('fb1_upd_to');if(d&&+d<=+FNUM){localStorage.removeItem('fb1_upd_to');updBar('② 설치 100% ✔ 새 '+VN(FNUM)+'으로 바뀌었습니다. 장부와 설정은 그대로입니다.',100);setTimeout(()=>updBar(null),9000)}}catch(e){}},800);
@@ -1243,7 +1242,79 @@ if(PC&&!LAN){setInterval(()=>{if(syncCfg.addr||syncCfg.scan)pcSync()},2000);setT
 
 
 /* 0.97 관리자 비밀번호 (지침 43·44): 장부를 통째로 바꾸거나 내보내거나 다른 기기에 여는 기능은 관리자 비밀번호 두 번(또는 지문) */
+/* 0.102 비밀번호를 브라우저·PC에 저장하지 못하게 (연차유급휴가계산기 0.187 방식): 비밀번호 칸을 글자 칸 + 가림 글꼴로 바꿔 브라우저가 '비밀번호'로 알아보지 못하게 하고, 몰래 채운 값은 지움 */
+const PWS={ok:(()=>{try{return CSS.supports('-webkit-text-security','disc')}catch(e){return false}})()&&!(window.Android&&!window.Android.isPC)};
+PWS.K={'ㄱ':'r','ㄲ':'R','ㄴ':'s','ㄷ':'e','ㄸ':'E','ㄹ':'f','ㅁ':'a','ㅂ':'q','ㅃ':'Q','ㅅ':'t','ㅆ':'T','ㅇ':'d','ㅈ':'w','ㅉ':'W','ㅊ':'c','ㅋ':'z','ㅌ':'x','ㅍ':'v','ㅎ':'g','ㅏ':'k','ㅐ':'o','ㅑ':'i','ㅒ':'O','ㅓ':'j','ㅔ':'p','ㅕ':'u','ㅖ':'P','ㅗ':'h','ㅛ':'y','ㅜ':'n','ㅠ':'b','ㅡ':'m','ㅣ':'l','ㅘ':'hk','ㅙ':'ho','ㅚ':'hl','ㅝ':'nj','ㅞ':'np','ㅟ':'nl','ㅢ':'ml','ㄳ':'rt','ㄵ':'sw','ㄶ':'sg','ㄺ':'fr','ㄻ':'fa','ㄼ':'fq','ㄽ':'ft','ㄾ':'fx','ㄿ':'fv','ㅀ':'fg','ㅄ':'qt'};
+PWS.C='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',PWS.V='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',PWS.T=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+PWS.lat=v=>String(v).replace(/[가-힣ㄱ-ㅣ]/g,ch=>{const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;return (PWS.K[PWS.C[Math.floor(i/588)]]||'')+(PWS.K[PWS.V[Math.floor(i%588/28)]]||'')+(PWS.K[PWS.T[i%28]]||'')}return PWS.K[ch]||ch});
+PWS.fix=el=>{if(!el||el.tagName!=='INPUT')return;el.setAttribute('autocomplete',el.getAttribute('inputmode')==='numeric'?'off':'off');el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','true');el.setAttribute('data-form-type','other');el.spellcheck=false;el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');
+  if(!el.dataset.pwsN){el.dataset.pwsN=1;el.name='x'+Math.random().toString(36).slice(2,9);
+    el.addEventListener('input',()=>{if(/[가-힣ㄱ-ㅣ]/.test(el.value)&&!el.isComposing){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
+    /* 0.103 브라우저가 몰래 채운 값은 즉시 지움 (사람이 친 것만 남김) */el.addEventListener('keydown',()=>{el.dataset.typed=1});el.addEventListener('beforeinput',ev=>{if(ev.inputType&&/^(insertText|insertCompositionText|deleteContent|insertFromComposition|insertReplacementText)/.test(ev.inputType)&&ev.inputType!=='insertReplacementText')el.dataset.typed=1});
+    el.addEventListener('input',ev=>{if(!el.dataset.typed&&el.value){el.value='';PWS.said()}});el.addEventListener('animationstart',ev=>{if(ev.animationName==='pwsAF'){el.value='';PWS.said()}});
+    el.addEventListener('focus',()=>{if(!el.dataset.typed&&el.value){el.value='';PWS.said()}});[0,300,900,1800,3500].forEach(t=>setTimeout(()=>{if(!el.dataset.typed&&el.value){el.value='';PWS.said()}},t));
+    el.addEventListener('compositionend',()=>setTimeout(()=>{if(/[가-힣ㄱ-ㅣ]/.test(el.value))el.value=PWS.lat(el.value)},0));
+    if(!PWS.ok){el.readOnly=true;el.addEventListener('focus',()=>{el.readOnly=false},{once:true})}}
+  if(PWS.ok&&el.type==='password'){el.type='text';el.classList.add('pws')}};
+PWS.said=()=>{const n=Date.now();if(n-(PWS.st||0)<4000)return;PWS.st=n;try{toast('브라우저가 채운 비밀번호는 지웠습니다. 직접 쳐 주세요',6000)}catch(e){}};
+/* 0.103 비밀번호 칸은 복사·잘라내기·붙여넣기·끌어 놓기·오른쪽 메뉴 막기 */
+['copy','cut','paste','drop','dragstart','contextmenu'].forEach(k=>document.addEventListener(k,ev=>{const t=ev.target;if(t&&t.matches&&t.matches('input.pws,input[type=password]')){ev.preventDefault();ev.stopPropagation();const n=Date.now();if(n-(PWS.cp||0)>3000){PWS.cp=n;try{toast('비밀번호 칸은 복사·붙여넣기를 할 수 없습니다. 직접 쳐 주세요',6000)}catch(e){}}}},true));
+document.addEventListener('keydown',ev=>{const t=ev.target;if(t&&t.matches&&t.matches('input.pws,input[type=password]')&&(ev.ctrlKey||ev.metaKey)&&/^[cxvi]$/i.test(ev.key)){ev.preventDefault();ev.stopPropagation()}},true);
+PWS.all=r=>(r||document).querySelectorAll('input[type=password],input.pws').forEach(PWS.fix);
+PWS.clear=r=>(r||document).querySelectorAll('input.pws,input[type=password]').forEach(el=>{el.value='';delete el.dataset.typed});
+new MutationObserver(M=>{for(const m of M){if(m.type==='attributes'){if(m.target.type==='password')PWS.fix(m.target)}else m.addedNodes.forEach(n=>{if(n.nodeType===1){if(n.matches&&n.matches('input[type=password]'))PWS.fix(n);else if(n.querySelectorAll)PWS.all(n)}})}}).observe(document.documentElement,{subtree:true,childList:true,attributes:true,attributeFilter:['type']});
+document.addEventListener('change',ev=>{const t=ev.target;if(t&&t.type==='checkbox'&&/See$/.test(t.id||'')){let box=t.parentElement;while(box&&box!==document.body&&!box.querySelector('input.pws,input[type=password]'))box=box.parentElement;if(box)box.classList.toggle('pwshow',t.checked)}},true);
+PWS.all();
+
 ADMLOCK.init({name:'자금장부',ns:'fb',toast:(t,ms)=>toast(t,ms),get:()=>{try{return JSON.parse(localStorage.getItem('fb1_adm')||'null')}catch(e){return null}},put:v=>{v?localStorage.setItem('fb1_adm',JSON.stringify(v)):localStorage.removeItem('fb1_adm')}});
+/* 0.101: 켤 때 잠금 (대표님 지시: PC는 비밀번호, 모바일 폰은 지문이나 비밀번호로 열기). 관리자 비밀번호와 같은 비밀번호, 한 번만 넣으면 열림.
+   - 비밀번호를 아직 안 정했으면 처음 켤 때 정하게 함 (실장님 등 함께 쓰는 기기도 각자 자기 비밀번호)
+   - 앱을 완전히 닫았다 켜거나, 30초 넘게 다른 화면에 있다 돌아오면 다시 물음 (0.102)
+   - 틀린 횟수·잠금 시간·기계 접근 차단은 관리자 비밀번호 설정을 그대로 따름 */
+(function(){
+  if(typeof LAN!=='undefined'&&LAN)return;
+  const AL=window.ADMLOCK;if(!AL)return;const SK='fb1_open',IDLE=30*1000; /* 0.102: 30초 넘게 다른 화면에 있다 돌아와도 다시 물음 */let hidAt=0,box=null;
+  const isApp=!!(window.AdmBio&&window.AdmBio.bioAsk);
+  /* 0.102: 연 상태는 이 화면 메모리에만 둠 → 새로 켜거나 새로 고침(F5)해도 다시 물음 */
+  try{sessionStorage.removeItem('alk_fb_unlk')}catch(e){}let unH='';const unlocked=()=>{const c=AL.cfg();return !!(c&&unH===c.h)};const setUn=h=>{unH=h||''};try{sessionStorage.removeItem(SK)}catch(e){}
+  const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function cover(html){if(!box){box=document.createElement('div');box.id='openLock';box.className='alk-bg full';box.style.cssText='z-index:2147483100;background:#123456';document.body.appendChild(box)}
+    if(!document.getElementById('alk-css')){try{AL.open&&0}catch(x){}}
+    box.innerHTML='<div class="alk-box" style="max-width:420px">'+html+'</div>';return q=>box.querySelector(q)}
+  function done(c){setUn(c.h);if(box){box.remove();box=null}}
+  function setup(){const q=cover('<h3>🔒 자금장부 잠금 비밀번호 정하기</h3><div class="alk-note">자금장부는 회사 돈 기록이라 <b>켤 때마다 비밀번호</b>'+(isApp?'(또는 지문)':'')+'로 엽니다. 이 기기에서 쓸 비밀번호를 정해 주세요. 관리자 기능(⚠ 단추)도 같은 비밀번호입니다.<br><b style="color:#c0392b">잊으면 장부를 열 수 없습니다. 종이에 적어 안전한 곳에 두십시오.</b></div>'+
+      '<label>새 비밀번호 (4자 이상)<input id="olN1" type="password" autocomplete="new-password"></label><label>한 번 더<input id="olN2" type="password" autocomplete="new-password"></label>'+
+      '<label style="font-size:14px"><input type="checkbox" id="olSee"> 비밀번호 보기</label><div class="alk-msg" id="olMsg"></div><div class="alk-row"><button class="alk-b" id="olSave">💾 정하고 열기</button></div>');
+    try{if(!document.getElementById('alk-css')){const s=document.createElement('style');s.id='alk-css-ol';s.textContent='.alk-bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}.alk-box{background:#fff;color:#222;border-radius:14px;padding:18px;width:92%;box-sizing:border-box;font-size:16px;line-height:1.6}.alk-box input[type=password],.alk-box input[type=text]{font-size:18px;width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:8px}.alk-b{font-size:17px;padding:10px 14px;border:0;border-radius:9px;background:#2e7d32;color:#fff;flex:1}.alk-b.b{background:#2b5fa8}.alk-row{display:flex;gap:8px;margin-top:10px}.alk-note{font-size:14px;color:#555}.alk-msg{min-height:24px;color:#c0392b;font-weight:700;margin-top:6px}';document.head.appendChild(s)}}catch(x){}
+    q('#olSee').onchange=ev=>{q('#olN1').type=q('#olN2').type=ev.target.checked?'text':'password'};setTimeout(()=>{if(box)q('#olN1').focus()},80);
+    const go=async()=>{const a=q('#olN1').value,b=q('#olN2').value,m=q('#olMsg');if(a.length<4){m.textContent='4자 이상 넣어 주세요';return}if(a!==b){m.textContent='두 칸이 서로 다릅니다';return}
+      PWS.clear(box);const s=btoa(String.fromCharCode.apply(null,crypto.getRandomValues(new Uint8Array(16)))),x={s,h:await AL.hash(a,s),n:5,m:10,at:new Date().toISOString(),open:1};
+      try{await AL.o.put(x)}catch(er){m.textContent='저장하지 못했습니다';return}try{sessionStorage.setItem('alk_'+AL.o.ns+'_unlk',x.h)}catch(er){}
+      done(x);toast('✔ 잠금 비밀번호를 정했습니다. 다음부터 켤 때 이 비밀번호'+(isApp?'나 지문':'')+'으로 엽니다',9000);offer()};
+    q('#olSave').onclick=go;q('#olN2').onkeydown=ev=>{if(ev.key==='Enter')go()};q('#olN1').onkeydown=ev=>{if(ev.key==='Enter')q('#olN2').focus()}}
+  async function offer(){const c=AL.cfg();if(!c||AL.bioOn()||!(await AL.bioCan()))return;
+    if(confirm(isApp?'다음부터 이 모바일 폰에서는 지문으로 자금장부를 열까요?\n(비밀번호로도 언제든 열 수 있습니다)':'다음부터 이 PC에서는 Windows Hello(윈도우 헬로: 지문·얼굴·PIN)로도 자금장부를 열까요?\n(비밀번호로도 언제든 열 수 있습니다)'))AL.bioEnroll()}
+  function ask(){const c=AL.cfg();if(!c)return setup();const bio=AL.bioOn();
+    const q=cover('<h3>🔒 자금장부 열기</h3><div class="alk-note">'+(bio?'지문을 대거나 ':'')+'비밀번호를 넣으면 장부가 열립니다.</div>'+
+      (bio?'<button class="alk-b b" id="olBio" style="width:100%;margin:10px 0 4px;font-size:20px;padding:16px">👆 '+(isApp?'지문으로 열기':'Windows Hello(지문·얼굴·PIN)로 열기')+'</button>':'')+
+      '<label>비밀번호<input id="olP" type="password" autocomplete="current-password"></label><label style="font-size:14px"><input type="checkbox" id="olSee"> 비밀번호 보기</label>'+
+      '<div class="alk-msg" id="olMsg"></div><div class="alk-row"><button class="alk-b" id="olGo">🔓 열기</button></div>');
+    const p=q('#olP'),m=q('#olMsg'),gb=q('#olGo');let tm=0;q('#olSee').onchange=ev=>{p.type=ev.target.checked?'text':'password'};
+    const tick=()=>{if(!box){clearInterval(tm);return}const L=AL.lockLeft();if(L>0){const s=Math.ceil(L/1000);m.textContent=(AL.botLeft()>0?'⛔ 기계 접근으로 보고 막았습니다. ':'⛔ 비밀번호를 '+c.n+'번 틀려 ')+Math.floor(s/60)+'분 '+(s%60)+'초 동안 넣을 수 없습니다';p.disabled=gb.disabled=true}else if(gb.disabled&&gb.textContent!=='확인 중…'){m.textContent='';p.disabled=gb.disabled=false}};
+    tick();tm=setInterval(tick,1000);
+    const ok=()=>{AL.failS({});clearInterval(tm);done(c);offer()};
+    const go=async()=>{if(AL.lockLeft()>0)return;if(AL.rate('pw',5,30)>0){tick();return}const a=p.value;if(!a){m.textContent='비밀번호를 넣어 주세요';return}
+      PWS.clear(box);gb.disabled=true;gb.textContent='확인 중…';let h='';try{h=await AL.hash(a,c.s)}catch(er){}gb.textContent='🔓 열기';gb.disabled=false;
+      if(h===c.h){ok();return}const f=AL.failG();f.n=(f.n||0)+1;p.value='';
+      if(f.n>=c.n){f.n=0;f.until=Date.now()+c.m*60000;AL.failS(f);tick()}else{AL.failS(f);m.textContent='비밀번호가 맞지 않습니다 ('+f.n+'/'+c.n+'번 틀림, '+c.n+'번 틀리면 '+c.m+'분 동안 막힘)';p.focus()}};
+    gb.onclick=go;p.onkeydown=ev=>{if(ev.key==='Enter')go()};
+    const bb=q('#olBio');if(bb){const fb=async()=>{if(AL.lockLeft()>0)return;bb.disabled=true;const r=await AL.bioAsk(false);bb.disabled=false;if(r.ok){ok();return}if(r.m&&r.m!=='cancel')m.textContent='지문으로 열지 못했습니다 (비밀번호로 열어 주세요)'};bb.onclick=fb;setTimeout(fb,350)}
+    else setTimeout(()=>{if(box&&!p.disabled)p.focus()},80)}
+  try{localStorage.removeItem('alk_fb_trust')}catch(e){}
+  window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{setUn(null);ask()},isLocked:()=>!!box};
+  if(!unlocked())ask();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>IDLE&&!box){setUn(null);ask()}});
+})();
 ADMLOCK.guard({bD:'모두 지우기',bI:'엑셀 불러오기',bU:'불러오기 전으로 되돌리기',bE:'예시 자료 넣기',bX:'엑셀로 보내기',bS:'모바일 폰에 엑셀 파일 저장',cReset:'우편함 새로 시작',cOff:'우편함 끄기',iOut:'다른 모바일 폰에서 함께 쓰기 (초대장)',bLP:'와이파이 비밀번호 새로 만들기',bL0:'와이파이 연결 끄기'});
 document.addEventListener('click',e=>{const id=e.target.closest('button')&&e.target.closest('button').id;
   if(id==='bAdm')ADMLOCK.open();
@@ -1649,7 +1720,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='100';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='103';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
@@ -2188,6 +2259,7 @@ html{touch-action:pan-x pan-y}
 #zPct{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2147482000;background:rgba(13,59,120,.88);color:#fff;font-size:30px;font-weight:800;padding:14px 26px;border-radius:18px;pointer-events:none;display:none}
 body.zdrag,body.zdrag *{cursor:grabbing!important;user-select:none!important}
 @media print{#zbar,#zPct{display:none!important}}
+@keyframes pwsAF{from{opacity:1}to{opacity:1}}input.pws:-webkit-autofill,input[type=password]:-webkit-autofill{animation-name:pwsAF;animation-duration:1ms}input.pws{-webkit-text-security:disc;font-family:monospace,sans-serif}.pwshow input.pws{-webkit-text-security:none}
 html.zbig .kpi,html.zbig .row2{grid-template-columns:minmax(0,1fr)}html.zbig .kpi .wide{grid-column:auto}html.zbig .kpi b,html.zbig .kpi span,html.zbig .kpi em{overflow-wrap:anywhere}
 </style>
 <div id="zbar" title="글씨가 작으면 [+]로 키우고 [−]로 줄입니다. 가운데 [원래 크기]를 누르면 100%로 돌아갑니다. 모바일 폰은 두 손가락을 벌리면 커지고 오므리면 작아집니다. 커진 화면은 한 손가락(PC는 마우스 왼쪽 단추)으로 끌어서 옮겨 봅니다. 크기는 이 기기에 기억됩니다">
