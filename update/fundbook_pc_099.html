@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.97</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
+<title>자금장부 Ver0.99</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -167,7 +167,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.5',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.7',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -279,7 +279,7 @@ function hanWon(n){n=Math.round(n||0);if(!n)return '';const e=Math.floor(n/1e8),
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const num=v=>{const n=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,''));return isNaN(n)?0:n};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function VN(n){n=+n;return 'Ver'+Math.floor(n/100)+'.'+(n%100)}
+function VN(n){return 'Ver0.'+(+n)}
 function toast(t,ms){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),Math.max(ms||0,6000,String(t).length/7*1000))}
 const conOf=no=>st.con.find(c=>c.no===no);
 
@@ -393,7 +393,7 @@ function flow(t){const c=conOf(t.no)||{},e=effAcc(t),them=(t.who||c.party||'')+(
 /* ---------- 화면 ---------- */
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;filt='';render()});
 $('#fab').onclick=()=>{if(tab==='con')editCon();else if(tab==='acc')editAcc();else editTx()};
-function stickyFix(){try{const h=$('header');if(h)document.documentElement.style.setProperty('--hdr',h.offsetHeight+'px');document.querySelectorAll('table.month').forEach(t=>{const th=t.querySelector('th');if(th)t.style.setProperty('--thh',th.getBoundingClientRect().height+'px')})}catch(e){}}
+function stickyFix(){try{const h=$('header');if(h)document.documentElement.style.setProperty('--hdr',h.offsetHeight+'px');document.querySelectorAll('table.month').forEach(t=>{const th=t.querySelector('th');if(th){const bh=th.getBoundingClientRect().height,oh=th.offsetHeight,zz=window.__fbZ||1;t.style.setProperty('--thh',(oh&&Math.abs(bh/oh-zz)<.15&&zz!==1?bh/zz:bh)+'px')}})}catch(e){}}
 addEventListener('resize',()=>stickyFix());
 function render(){setTimeout(stickyFix,0);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
@@ -901,7 +901,15 @@ if(!LAN){setInterval(()=>{if(cloud.on&&Date.now()-cloudLast>=CMS())cloudSync()},
 let updInfo=null,updAsked='',updBusy=false;
 /* 094: 새 판 받는 곳. 우편함이 켜져 있으면 잠긴 우편함(fundbook-box), 꺼져 있거나 못 받으면 공개 저장소(fundbook)에서 받음 */
 const PUB_UPD='https://raw.githubusercontent.com/ds4eqm-lgtm/fundbook/main/update/';let updSrc='';
-async function updResp(name){if(name==='ver.json'){updSrc='';if(!LAN&&cloud.on&&cloud.tok){try{const r=await gh('/contents/update/ver.json?ref=app-update',{headers:{Accept:'application/vnd.github.raw'}});if(r.ok){updSrc='box';return r}}catch(e){}}updSrc='pub'}
+async function updResp(name){if(name==='ver.json'){updSrc='';
+    /* 0.99: 우편함(app-update)과 공개 저장소 가운데 더 새 판이 있는 쪽을 고름 (우편함 쪽이 094에 멈춰 있던 문제) */
+    let box=null,pub=null;
+    if(!LAN&&cloud.on&&cloud.tok){try{const r=await gh('/contents/update/ver.json?ref=app-update',{headers:{Accept:'application/vnd.github.raw'}});if(r.ok)box=await r.text()}catch(e){}}
+    try{const r=await fetch(PUB_UPD+'ver.json?t='+Date.now(),{cache:'no-store'});if(r.ok)pub=await r.text()}catch(e){}
+    const vv=t=>{try{return +JSON.parse(t).v||0}catch(e){return 0}};
+    if(box&&(!pub||vv(box)>=vv(pub))){updSrc='box';return new Response(box,{status:200})}
+    if(pub){updSrc='pub';return new Response(pub,{status:200})}
+    updSrc='pub'}
   if(updSrc==='box')return gh('/contents/update/'+encodeURIComponent(name)+'?ref=app-update',{headers:{Accept:'application/vnd.github.raw'}});
   return fetch(PUB_UPD+encodeURIComponent(name)+'?t='+Date.now(),{cache:'no-store'})}
 async function updFetch(name,bin){const r=await updResp(name);if(!r.ok)throw new Error('http'+r.status);return bin?new Uint8Array(await r.arrayBuffer()):await r.text()}
@@ -956,14 +964,16 @@ let updLast=0;if(!LAN){setTimeout(()=>{updLast=Date.now();updCheck(false)},3000)
 setTimeout(()=>{try{if(PC&&location.protocol==='file:'&&localStorage.getItem('fb1_code_v')===FNUM)localStorage.setItem('fb1_code_ok',FNUM)}catch(e){}},1500);
 /* 094: 주소 나눠 주기 (대표님 지시: 모든 프로그램 맨 아래). 누르면 주소가 저절로 복사되고, 이미 로그인된 앱이 바로 열림 (새 로그인 화면 없음) */
 const SH_APK='https://github.com/ds4eqm-lgtm/fundbook/raw/main/download/fundbook.apk',SH_PC='https://github.com/ds4eqm-lgtm/fundbook/raw/main/download/fundbook-pc.zip';
-const SH_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAUgAAAFIAQAAAAAab1qeAAACUUlEQVR4nO1a0Y7bMAwjh/z/L3MPouR0GA4OsJ2jg1y0cRMCsQjZomRT2Gy/doGDHOQ/Q0LpoHJfQFzku4Z1segs8oI5IwRQBEVAoCh3AfD0OLsgLwAwa5SdEgKzU0+7WPQaJEUQBBRfEeC3vf2HIK9bnyCKQlEfdLax6AV8VtAhcumsgFRPu1j0nvj+90/Culh0FknduoTnOejrf377z0NCglRiU74Vfyrca/xzs12IqEOFS6YWZcUlMLRpF4uO8xk63tPbcglmlKqp38Wi40iSgIo/EAIBSeGdCA8+Ps4WSMoxqTpJaiWawW4bi47zyQ/xrpzflbwzmO1i0Rv4DBEfSynWJZ1z8vdtZIglayN51cxHFlDC6KXdRuE21z23eZv16aZtLDrO56Iv4tFaUr0CxIMuFh1HEiWXlqMil1BmMfT4ONsg7xsbrnsuX1XW8M6PswPyciYke+fiz2EfwMT3p/6pXCjFSOYd2mO2j/58ppesibKGXNIJqzqq0UvbSLIKxwwGxQjqJe81+5vPkMyqHEHelTyy0vSOcb4e6f04QRRpxyzZmcW8iUe77Vpi07VOS6SPTP78OLshvcchCqQDu0ovcdbP3aaPc0tVHMGtNBKBvotF5/P36lL1kzcnf3+GvNaBEGR6SW90yPFp8qNn8b3O17n6UXsfppLD5zbydr6OeQ4sq6CufyL6XSx6DVIARIkUY7JzifoXjbMXcpWS196Rpj7/CHlTRsKt/umyEzj55m7L8zbIsCMKSy7BadOsn5vtz1N03/v2QQ7y6/YbbXRcMVkxHykAAAAASUVORK5CYII=';
-function shText(){return '새로고침 자금장부 받기\n모바일 폰 앱(안드로이드, 누르면 받아서 덮어 설치): '+SH_APK+'\nPC용(압축을 풀고 자금장부_번호.html 열기): '+SH_PC+'\n이 주소에는 장부 내용이 들어 있지 않습니다. 같은 장부를 함께 쓰려면 [보내기] 탭 > [다른 모바일 폰에서 함께 쓰기]의 초대장이 따로 필요합니다.'}
+const SH_QR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQAAAACLjVdSAAABkElEQVR4nO2ZwY4DMQhDn6v5/1/2HoBktJe9EbTptB2lGR9cFAymMn9cn78AX8Q/RjygWFkYkBHeu2OYtsUDAwgro+C4x+4Ypn3xQOSJEBhhee2OYdqOCGUVRtZBHmMQFjZUZI7xOIl4YJ2MUtEMhzt5TEE8rFICWBZa8tHIYwri2dnhOCIA8s6ZKUzbEEKAdhuySq3urLdypkj2ZHImi9XGYxRC8ZGrF4vkka7sP+JkWKvrsIxsMB7FtAGB7ZeiVhAw2Db2FKZ9fi5/P5JFFNx8eqV+hKGVMkXieOhS/5L2XtGKQbmXdP9tPAYhTFraUJJY6FK/L+9bDoSywODImClM+/Q0cuXtWViqModpX75YDt0gxRQr1fS6/uMDqr5Uuz1F+RrFtAexZkAvU4vtkJRJTBsQr/k6qje8LP8Upn3+tubrWXajEalyO4Zpp7/9NfwIc5s9yCimvQgrs4ZQFR3icRDx7GVkifZg2RfmyxLQGorFd7ns3BimfecjxaP+l8vLAnRbv/6OwEkeX8RMxA98+bELrX+2dAAAAABJRU5ErkJggg==';
+const SH_PAGE='https://github.com/ds4eqm-lgtm/fundbook';
+/* 0.99: 문자에 .apk 주소를 바로 넣으면 통신사(SKT 등) 스미싱 차단 화면(cargate "세션 정보를 찾을 수 없습니다")에 걸릴 수 있어, 받기 안내 페이지 주소 하나만 보냅니다 */
+function shText(){return '새로고침 자금장부 받기 (모바일 폰 앱 + PC용)\n'+SH_PAGE+'\n주소를 누르면 받기 화면이 바로 열립니다.'}
 function shareCard(){if(LAN)return '';const bs='style="flex:1 1 30%;margin:0;padding:12px 4px;font-size:15px"';
   return `<h2 id="shH">주소 나눠 주기</h2><div class="card" style="font-size:14px;line-height:1.6">이 자금장부(모바일 폰 앱 + PC용)를 받는 고정 주소입니다. 단추를 누르면 주소가 저절로 복사되고 보낼 앱이 바로 열립니다. 새 판이 나와도 주소는 그대로입니다.
-  <div style="background:#eef1f5;border-radius:8px;padding:8px;margin:8px 0;font-size:13px;word-break:break-all;user-select:all;-webkit-user-select:all">모바일 폰 앱: ${SH_APK}<br>PC용: ${SH_PC}</div>
+  <div style="background:#eef1f5;border-radius:8px;padding:8px;margin:8px 0;font-size:15px;font-weight:700;word-break:break-all;user-select:all;-webkit-user-select:all">${SH_PAGE}</div><div class="hint" style="margin:-2px 0 8px">이 주소 하나에 모바일 폰 앱 받기와 PC용 받기가 함께 있습니다. 문자로 보낼 때 앱 파일 주소를 바로 넣으면 통신사 스미싱 차단 화면에 걸릴 수 있어 안내 페이지 주소만 보냅니다. 카카오톡으로 보내면 가장 잘 열립니다.</div>
   <div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="btn" data-sh="copy" ${bs}>주소 복사</button><button type="button" class="btn" data-sh="kakao" ${bs.replace('style="','style="background:#fee500;color:#191919;')}>카카오톡</button><button type="button" class="btn" data-sh="flow" ${bs.replace('style="','style="background:#6449fc;')}>플로우</button>
   <button type="button" class="btn" data-sh="sms" ${bs.replace('style="','style="background:#2e7d32;')}>문자</button><button type="button" class="btn gray" data-sh="qr" ${bs}>QR 코드</button><button type="button" class="btn gray" data-sh="other" ${bs}>다른 앱</button></div>
-  <div id="shQr" style="display:none;text-align:center;margin-top:10px"><img src="${SH_QR}" alt="" style="width:280px;max-width:92%;image-rendering:pixelated;background:#fff;padding:6px;border-radius:8px"><div class="hint">다른 모바일 폰 카메라로 비추면 앱 받는 주소가 열립니다</div></div>
+  <div id="shQr" style="display:none;text-align:center;margin-top:10px"><img src="${SH_QR}" alt="" style="width:280px;max-width:92%;image-rendering:pixelated;background:#fff;padding:6px;border-radius:8px"><div class="hint">다른 모바일 폰 카메라로 비추면 앱 받는 안내 페이지가 열립니다</div></div>
   <div class="hint" style="margin-top:8px">주소에는 앱 파일만 있고 장부 내용은 들어 있지 않습니다. 장부를 함께 쓰려면 위 [다른 모바일 폰에서 함께 쓰기]로 초대장을 따로 보내 주세요.</div></div>`}
 function shCopy(t){if(A&&A.copyText){try{A.copyText(t);return true}catch(e){}}
   try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}
@@ -971,7 +981,7 @@ function shCopy(t){if(A&&A.copyText){try{A.copyText(t);return true}catch(e){}}
 function shScheme(u){try{const f=document.createElement('iframe');f.style.display='none';f.src=u;document.body.appendChild(f);setTimeout(()=>f.remove(),2000)}catch(e){}}
 function shGo(how){const t=shText();
   if(how==='qr'){const q=$('#shQr');if(q)q.style.display=q.style.display==='block'?'none':'block';return}
-  if(how==='copy'){shCopy(t);toast('받는 주소(모바일 폰 앱 + PC용)를 복사했습니다. 보낼 대화방에 길게 눌러 붙여넣어 주세요');return}
+  if(how==='copy'){shCopy(t);toast('받는 주소(앱 받기 안내 페이지)를 복사했습니다. 보낼 대화방에 길게 눌러 붙여넣어 주세요');return}
   if(A&&A.sendTo){A.sendTo(t,how);return}
   shCopy(t);
   if(!PC&&A&&A.shareText){A.shareText(t);return}
@@ -1605,7 +1615,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='097';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='099';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
@@ -2128,4 +2138,67 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 TIP5.init({"key": "fundbook", "tips": [["#undoB", "마지막으로 고친 것(넣기·고치기·지우기)을 되돌립니다."], ["#redoB", "되돌린 것을 다시 합니다."], ["[data-t=sum]", "요약: 빌린 돈·빌려준 돈의 남은 원금, 이번 달 갚을 돈·이자, 통장별 잔액을 한눈에 봅니다."], ["[data-t=tx]", "거래: 빌려옴·갚음·이자 등 돈이 오간 내역을 날짜순으로 보고 넣고 고칩니다."], ["[data-t=con]", "계약: 누구에게 얼마를 몇 %로 언제까지 빌리고 빌려줬는지 계약별로 봅니다."], ["[data-t=acc]", "통장: 돈이 들어오고 나가는 통장 목록과 잔액입니다."], ["[data-t=more]", "보내기: 엑셀로 저장·불러오기, 다른 기기와 맞추기, 주소 나눠 주기, 백업이 있습니다."], ["#fab", "지금 보는 탭에 새 거래(또는 계약·통장)를 넣습니다."], ["#bX", "장부 전체를 엑셀 파일로 저장합니다. 회계사무소에 보내거나 보관할 때 씁니다."], ["#bI", "엑셀 파일을 골라 장부를 불러옵니다. 불러오기 전 장부는 [불러오기 전으로 되돌리기]로 되살릴 수 있습니다."], ["#bU", "엑셀을 불러오기 바로 전 장부로 되돌립니다."], ["#bE", "써 보기용 예시 자료를 넣습니다. 진짜 장부가 있으면 누르지 마세요."], ["#bD", "장부를 모두 지웁니다. 먼저 엑셀로 저장해 두세요. 지우기 전에 한 번 더 묻습니다."], ["#sNow", "같은 와이파이의 다른 기기(PC·모바일 폰)와 지금 바로 장부를 맞춥니다."], ["⟳ 업데이트", "지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 ① 새 판 받기 N% → ② 설치 N% 로 바꾸고, 없으면 \"최신판입니다\"라고 알려 드립니다.\n단추를 누르지 않아도 켤 때 저절로 확인해 묻지 않고 바꿉니다. 넣어 둔 기록은 그대로 남습니다."], ["⟳", "지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 ① 새 판 받기 N% → ② 설치 N% 로 바꾸고, 없으면 \"최신판입니다\"라고 알려 드립니다.\n단추를 누르지 않아도 켤 때 저절로 확인해 묻지 않고 바꿉니다. 넣어 둔 기록은 그대로 남습니다."], ["📌", "바탕화면(모바일 폰은 홈 화면) 바로가기를 만듭니다.\n누르면 \"설치하시겠습니까?\"를 묻고, 이어서 네 가지를 체크로 고릅니다:\n· 컴퓨터(모바일 폰) 켤 때 같이 시작\n· 시작 화면 고정\n· 작업 표시줄(홈 화면 아래 줄) 고정\n· 바탕화면(홈 화면) 바로가기\n이미 만들었으면 \"새 아이콘으로 바꾸시겠습니까?\"를 묻습니다."], ["바탕화면 바로가기", "바탕화면(모바일 폰은 홈 화면) 바로가기를 만듭니다.\n누르면 \"설치하시겠습니까?\"를 묻고, 이어서 네 가지를 체크로 고릅니다:\n· 컴퓨터(모바일 폰) 켤 때 같이 시작\n· 시작 화면 고정\n· 작업 표시줄(홈 화면 아래 줄) 고정\n· 바탕화면(홈 화면) 바로가기\n이미 만들었으면 \"새 아이콘으로 바꾸시겠습니까?\"를 묻습니다."], ["주소 나눠 주기", "이 프로그램 주소를 다른 사람에게 보냅니다: 주소 복사, 카카오톡, 플로우, 문자, QR, 다른 앱."], ["주소 복사", "이 프로그램 주소를 복사합니다. 카카오톡·문자·메일 어디든 붙여넣기(PC는 Ctrl+V, 모바일 폰은 길게 눌러 붙여넣기) 하면 됩니다."], ["카카오톡", "주소를 저절로 복사하고, 이미 로그인된 카카오톡을 엽니다. 보낼 대화방에서 붙여넣기만 하면 됩니다. 새로 로그인하지 않습니다."], ["플로우", "주소를 저절로 복사하고, 이미 로그인된 플로우를 엽니다. 보낼 곳에 붙여넣기만 하면 됩니다."], ["문자", "주소가 들어간 문자 보내기 화면을 엽니다. 받는 사람만 고르면 됩니다. PC에서는 \"휴대폰과 연결\" 앱으로 엽니다."], ["QR", "이 프로그램 주소를 QR 그림으로 크게 보여 줍니다. 다른 사람이 모바일 폰 카메라로 비추면 바로 열립니다."], ["다른 앱", "모바일 폰의 나눠 주기 창을 열어 메일·밴드 등 다른 앱으로 주소를 보냅니다."]]});
 </script>
 <!--TIP5-END-->
+<style id="zoomCss">
+/* 0.98 확대 보기 (지침 42): 두 손가락 벌리기·[+][−][원래 크기]·끌어서 옮기기 */
+html{touch-action:pan-x pan-y}
+#main,#panel{zoom:var(--fbz,1)}
+#zbar{position:fixed;right:14px;bottom:96px;z-index:25;display:flex;flex-direction:column;gap:6px;align-items:stretch;opacity:.93}
+#zbar button{min-width:54px;height:48px;border-radius:14px;border:1px solid #9bb3cf;background:#fff;color:#0d3b78;font-size:24px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.22);padding:0 6px;cursor:pointer;font-family:inherit}
+#zbar #zR{font-size:13px;height:auto;padding:5px 4px;line-height:1.25;font-weight:700}
+#zbar #zR.on{background:#0d3b78;color:#fff;border-color:#0d3b78}
+#zbar .zh{display:none}
+#zbar.min button:not(#zT){display:none}
+#zbar #zT{height:24px;font-size:12px;min-width:54px;padding:0;border-radius:10px;background:#eef3f9;box-shadow:none}
+#zPct{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:2147482000;background:rgba(13,59,120,.88);color:#fff;font-size:30px;font-weight:800;padding:14px 26px;border-radius:18px;pointer-events:none;display:none}
+body.zdrag,body.zdrag *{cursor:grabbing!important;user-select:none!important}
+@media print{#zbar,#zPct{display:none!important}}
+html.zbig .kpi,html.zbig .row2{grid-template-columns:minmax(0,1fr)}html.zbig .kpi .wide{grid-column:auto}html.zbig .kpi b,html.zbig .kpi span,html.zbig .kpi em{overflow-wrap:anywhere}
+</style>
+<div id="zbar" title="글씨가 작으면 [+]로 키우고 [−]로 줄입니다. 가운데 [원래 크기]를 누르면 100%로 돌아갑니다. 모바일 폰은 두 손가락을 벌리면 커지고 오므리면 작아집니다. 커진 화면은 한 손가락(PC는 마우스 왼쪽 단추)으로 끌어서 옮겨 봅니다. 크기는 이 기기에 기억됩니다">
+<button type="button" id="zT" title="확대 단추를 접거나 폅니다">접기</button>
+<button type="button" id="zP" title="화면 글씨와 표를 크게 합니다 (한 번에 10%씩, 최대 300%). PC는 Ctrl+마우스 휠 위로 굴려도 됩니다">+</button>
+<button type="button" id="zR" title="원래 크기(100%)로 돌아갑니다. 지금 크기가 숫자로 보입니다">원래<br>크기<br><span id="zN">100%</span></button>
+<button type="button" id="zM" title="화면 글씨와 표를 작게 합니다 (한 번에 10%씩, 최소 60%). PC는 Ctrl+마우스 휠 아래로 굴려도 됩니다">−</button>
+</div><div id="zPct"></div>
+<script>
+/* 0.98 확대 보기 */
+(function(){
+  const MIN=.6,MAX=3,KEY='fb1_zoom';let z=+localStorage.getItem(KEY)||1,pt=0;
+  if(!(z>=MIN&&z<=MAX))z=1;
+  const bar=document.getElementById('zbar'),pct=document.getElementById('zPct');
+  function show(){const p=Math.round(z*100)+'%';document.getElementById('zN').textContent=p;document.getElementById('zR').classList.toggle('on',Math.abs(z-1)>.004);
+    pct.textContent=p;pct.style.display='block';clearTimeout(pt);pt=setTimeout(()=>pct.style.display='none',900)}
+  function box(t){const s=document.getElementById('sheet');return t&&s&&s.contains(t)&&getComputedStyle(s).display!=='none'?document.getElementById('panel'):null}
+  /* fx,fy = 화면에서 그 자리 그대로 두고 싶은 점 */
+  function setZ(nz,fx,fy,tgt){nz=Math.min(MAX,Math.max(MIN,Math.round(nz*100)/100));if(nz===z)return;const r=nz/z,p=box(tgt);
+    if(fx==null){fx=innerWidth/2;fy=innerHeight/2}
+    if(p){const b=p.getBoundingClientRect(),y=p.scrollTop+fy-b.top,x=p.scrollLeft+fx-b.left;z=nz;apply();p.scrollTop=y*r-(fy-b.top);p.scrollLeft=x*r-(fx-b.left)}
+    else{const m=document.getElementById('main'),top=m.getBoundingClientRect().top+scrollY,y=scrollY+fy-top,x=scrollX+fx;z=nz;apply();scrollTo(x*r-fx,y*r+top-fy)}
+    try{localStorage.setItem(KEY,String(z))}catch(e){}show()}
+  function apply(){document.documentElement.style.setProperty('--fbz',z);document.documentElement.classList.toggle('zbig',z>1.05&&innerWidth<700);window.__fbZ=z;try{stickyFix()}catch(e){}}
+  window.fbZoom={get:()=>z,set:v=>setZ(v)};apply();document.getElementById('zN').textContent=Math.round(z*100)+'%';document.getElementById('zR').classList.toggle('on',Math.abs(z-1)>.004);
+  const step=d=>setZ(Math.round((z+d)*10)/10);
+  document.getElementById('zP').onclick=()=>step(.1);
+  document.getElementById('zM').onclick=()=>step(-.1);
+  document.getElementById('zR').onclick=()=>setZ(1);
+  document.getElementById('zT').onclick=()=>{const m=bar.classList.toggle('min');document.getElementById('zT').textContent=m?'확대':'접기';try{localStorage.setItem(KEY+'_min',m?'1':'')}catch(e){}};
+  if(localStorage.getItem(KEY+'_min')){bar.classList.add('min');document.getElementById('zT').textContent='확대'}
+  /* 두 손가락 벌리기 */
+  let d0=0,z0=1,tg=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  document.addEventListener('touchstart',e=>{if(e.touches.length===2){d0=dist(e.touches);z0=z;tg=e.target}},{passive:true});
+  document.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();const t=e.touches,d=dist(t);
+    setZ(z0*d/d0,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2,tg)},{passive:false});
+  document.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0},{passive:true});
+  /* PC: Ctrl+휠 */
+  addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();setZ(z*(e.deltaY<0?1.1:1/1.1),e.clientX,e.clientY,e.target)},{passive:false});
+  /* PC: Ctrl + / Ctrl - / Ctrl 0 */
+  addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;if(e.key==='+'||e.key==='='){e.preventDefault();step(.1)}else if(e.key==='-'){e.preventDefault();step(-.1)}else if(e.key==='0'){e.preventDefault();setZ(1)}});
+  /* PC: 커진 화면을 마우스로 끌어서 옮기기 (단추·입력 칸·글 고르기는 그대로) */
+  let dg=null;const skip='button,input,select,textarea,a,label,summary,[contenteditable],.fab,#zbar';
+  addEventListener('mousedown',e=>{if(e.button!==0||z<=1.001||e.target.closest(skip))return;const p=box(e.target);dg={x:e.clientX,y:e.clientY,p,sx:p?p.scrollLeft:scrollX,sy:p?p.scrollTop:scrollY,on:false}},true);
+  addEventListener('mousemove',e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.on){if(Math.abs(dx)+Math.abs(dy)<6)return;dg.on=true;document.body.classList.add('zdrag');try{getSelection().removeAllRanges()}catch(_){}}
+    e.preventDefault();if(dg.p){dg.p.scrollLeft=dg.sx-dx;dg.p.scrollTop=dg.sy-dy}else scrollTo(dg.sx-dx,dg.sy-dy)},true);
+  addEventListener('mouseup',e=>{if(dg&&dg.on){document.body.classList.remove('zdrag');const k=ev=>{ev.stopPropagation();ev.preventDefault();removeEventListener('click',k,true)};addEventListener('click',k,true);setTimeout(()=>removeEventListener('click',k,true),0)}dg=null},true);
+})();
+</script>
 </body></html>
