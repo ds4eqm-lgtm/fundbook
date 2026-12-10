@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.109</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver0.111</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -174,7 +174,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.17',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.19',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -479,14 +479,14 @@ function banner(){
 }
 /* 0.106: 빈 장부일 때 [🤝 함께 쓰기 연결하기] — 초대(받기 페이지에서 기억해 둔 것)를 찾아 숫자 6자리만 물음 */
 function joinCard(){if(cloud.on&&cloud.key)return `<div class="card" style="border:2px solid #2b5fa8"><b style="font-size:18px">🤝 함께 쓰는 장부에 연결되어 있습니다</b><div class="hint" style="margin:6px 0">장부를 받아 오는 중이거나 아직 받지 못했습니다. ${esc(cloudSt.t||'')}</div><button class="btn big" id="jAgain">⟳ 지금 다시 받기</button></div>`;
-  return `<div class="card" style="border:3px solid #2e7d32;background:#f1f8e9"><b style="font-size:19px">🤝 다른 기기와 같은 장부를 쓰시나요?</b><div class="hint" style="margin:6px 0;line-height:1.6">PC나 다른 모바일 폰에서 쓰던 자금장부가 있으면 아래 단추를 누르고 <b>숫자 6자리</b>만 넣으세요. 장부가 그대로 들어옵니다.</div><button class="btn big green" id="jGo" style="font-size:20px;padding:16px">🤝 함께 쓰기 연결하기</button></div>`}
+  return `<div class="card" style="border:3px solid #2e7d32;background:#f1f8e9"><b style="font-size:19px">🤝 다른 기기와 같은 장부를 쓰시나요?</b><div class="hint" style="margin:6px 0;line-height:1.6">쓰던 기기(모바일 폰·PC)의 자금장부 [보내기] 탭 맨 아래 <b>[주소 나눠 주기]</b>로 주소나 QR을 받아 이 기기에서 열고, <b>비밀번호만 넣으면</b> 장부가 그대로 들어옵니다. 주소를 복사해 두었으면 아래 단추를 누르세요.</div><button class="btn big green" id="jGo" style="font-size:20px;padding:16px">🤝 함께 쓰기 연결하기</button></div>`}
 function jBar(p,t,bad){let b=document.getElementById('jBar');if(!b){b=document.createElement('div');b.id='jBar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#123456;color:#fff;font-size:16px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.4)';document.body.appendChild(b)}
   b.innerHTML='<div>'+esc(t)+' <b>'+p+'%</b></div><div style="height:8px;background:#ffffff40;border-radius:4px;margin-top:6px"><div style="height:8px;width:'+p+'%;background:'+(bad?'#e57373':'#81c784')+';border-radius:4px"></div></div>';clearTimeout(b._t);if(p>=100)b._t=setTimeout(()=>b.remove(),bad?12000:6000)}
 async function joinClip(){let t='';try{if(A&&A.pasteText)t=String(A.pasteText()||'')}catch(e){}if(!t&&!(A&&A.pasteText)){try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}}return String(t||'')}
 /* 초대는 찾는 즉시 이 기기에 기억 (나중에 숫자 6자리를 복사해 클립보드가 바뀌어도 그대로) */
-async function joinFind(){const t=await joinClip();if(/FBINV1\./.test(t)){const v=invNorm(t);try{localStorage.setItem('fb1_pendinv',v)}catch(e){}return v}return localStorage.getItem('fb1_pendinv')||''}
-async function joinPeek(){if(!(A&&A.pasteText&&!A.isPC))return;if(LAN||(cloud.on&&cloud.key)||st.con.length||st.tx.length)return;const t=await joinClip();if(/FBINV1\./.test(t)){try{localStorage.setItem('fb1_pendinv',invNorm(t))}catch(e){}}}
-async function joinGo(){const inv=await joinFind();if(inv){inviteIn(inv);return}inviteIn('',true)}
+async function joinFind(){const t=await joinClip();if(/FBINV[12]\./.test(t)){const v=invNorm(t);try{localStorage.setItem('fb1_pendinv',v)}catch(e){}return v}return localStorage.getItem('fb1_pendinv')||''}
+async function joinPeek(){if(!(A&&A.pasteText&&!A.isPC))return;if(LAN||(cloud.on&&cloud.key)||st.con.length||st.tx.length)return;const t=await joinClip();if(/FBINV[12]\./.test(t)){try{localStorage.setItem('fb1_pendinv',invNorm(t))}catch(e){}}}
+async function joinGo(){const inv=await joinFind();if(/^FBINV2\./.test(inv)){inviteIn2(inv);return}if(inv){inviteIn(inv);return}inviteIn('',true)}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#jGo,#jAgain');if(!b)return;if(b.id==='jGo')joinGo();else{toast('함께 쓰는 장부를 받는 중입니다');cloudEtag='';cloudSync(true).then(()=>{render();toast(cloudSt.k==='ok'?'장부를 받았습니다 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':(cloudSt.t||'우편함을 확인하지 못했습니다'))})}});
 function vSum(){
   if(!st.con.length&&!st.tx.length&&!LAN)return joinCard()+`<div class="card"><b>처음 쓰시는 순서</b><br><br>1. [통장] 탭에서 우리 회사 통장과 상대방 통장을 등록합니다.<br>2. [계약] 탭에서 빌리거나 빌려준 건을 한 건씩 만듭니다.<br>3. 돈이 오갈 때마다 [거래] 탭에서 + 를 눌러 적습니다.<br><br>먼저 둘러보시려면 [보내기] 탭의 [예시 자료 넣기]를 누르세요.</div>`;
@@ -1043,27 +1043,27 @@ const SH_PAGE='https://ds4eqm-lgtm.github.io/fundbook/';
 /* 0.100: [주소 나눠 주기] 하나로 앱 받기 + 장부 함께 쓰기. 주소 안에 잠긴 초대장이 들어가고, 숫자 6자리만 따로 보낸다.
    깃허브 화면은 거치지 않는다 (받기 페이지 https://ds4eqm-lgtm.github.io/fundbook/). 우편함이 꺼져 있으면 앱 받기 주소만 보낸다 */
 function invUrlSafe(t){return String(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'')}
-function invNorm(t){t=String(t||'').replace(/\s/g,'');const m=t.match(/FBINV1\.([A-Za-z0-9_\-+/=]+)\.([A-Za-z0-9_\-+/=]+)\.([A-Za-z0-9_\-+/=]+)/);if(!m)return t;
+function invNorm(t){t=String(t||'').replace(/\s/g,'');const m2=t.match(/FBINV2\.([A-Za-z0-9_\-+/=]+)\.([A-Za-z0-9_\-+/=]+)\.([A-Za-z0-9_\-+/=]+)\.([A-Za-z0-9_\-+/=]+)/);
+  if(m2){const f=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');while(x.length%4)x+='=';return x};return 'FBINV2.'+f(m2[1])+'.'+f(m2[2])+'.'+f(m2[3])+'.'+f(m2[4])}
+  const m=t.match(/FBINV1\.([A-Za-z0-9_\-+/=]+)\.([A-Za-z0-9_\-+/=]+)\.([A-Za-z0-9_\-+/=]+)/);if(!m)return t;
   const f=x=>{x=x.replace(/-/g,'+').replace(/_/g,'/').replace(/=+$/,'');while(x.length%4)x+='=';return x};return 'FBINV1.'+f(m[1])+'.'+f(m[2])+'.'+f(m[3])}
-function shInvGet(){try{const o=JSON.parse(localStorage.getItem('fb1_shinv')||'null');if(o&&o.inv&&o.code&&o.k===cloud.key+'|'+cloud.tok+'|'+cloud.repo)return o}catch(e){}return null}
+function shK(){const L=window.ADMLOCK&&ADMLOCK.cfg();return cloud.key+'|'+cloud.tok+'|'+cloud.repo+'|'+(L?L.h:'')}
+function shInvGet(){try{const o=JSON.parse(localStorage.getItem('fb1_shinv')||'null');if(o&&/^FBINV2\./.test(o.inv||'')&&o.k===shK())return o}catch(e){}return null}
 let shInvOk=false;
 async function shInvEnsure(fresh){if(!cloud.on||!cloud.key||!cloud.tok)return null;let o=fresh?null:shInvGet();if(o)return o;
   if(!shInvOk&&window.ADMLOCK&&ADMLOCK.need){if(!(await ADMLOCK.need('주소 나눠 주기 (장부 함께 쓰기 초대)')))return null;shInvOk=true}
-  const code=invCode(),inv=await invMake(code);o={code,inv,k:cloud.key+'|'+cloud.tok+'|'+cloud.repo,at:Date.now()};try{localStorage.setItem('fb1_shinv',JSON.stringify(o))}catch(e){}return o}
+  let inv='';try{inv=await invMake2()}catch(e){toast('먼저 자금장부 잠금 비밀번호를 정해 주세요');return null}o={inv,k:shK(),at:Date.now()};try{localStorage.setItem('fb1_shinv',JSON.stringify(o))}catch(e){}return o}
 function shLink(o){return o?SH_PAGE+'#j='+invUrlSafe(o.inv):SH_PAGE}
 function shText(o){return o?'새로고침 자금장부 함께 쓰기\n'+shLink(o):'새로고침 자금장부 받기\n'+SH_PAGE}
 function shCodeText(o){return '자금장부 숫자 6자리: '+o.code.slice(0,3)+' '+o.code.slice(3)}
 function shareCard(){if(LAN)return '';const bs='style="flex:1 1 30%;margin:0;padding:12px 4px;font-size:15px"',o=shInvGet(),on=cloud.on&&cloud.key;
   const row=k=>`<div style="display:flex;flex-wrap:wrap;gap:6px"><button type="button" class="btn" data-sh="copy${k}" ${bs}>${k?'숫자 복사':'주소 복사'}</button><button type="button" class="btn" data-sh="kakao${k}" ${bs.replace('style="','style="background:#fee500;color:#191919;')}>카카오톡</button><button type="button" class="btn" data-sh="flow${k}" ${bs.replace('style="','style="background:#6449fc;')}>플로우</button>
   <button type="button" class="btn" data-sh="sms${k}" ${bs.replace('style="','style="background:#2e7d32;')}>문자</button>${k?'':`<button type="button" class="btn gray" data-sh="qr" ${bs}>QR 코드</button>`}<button type="button" class="btn gray" data-sh="other${k}" ${bs}>다른 앱</button></div>`;
-  return `<h2 id="shH">주소 나눠 주기</h2><div class="card" id="shCard" style="font-size:14px;line-height:1.6">${on?`실장님 등 다른 분과 <b>같은 장부를 함께 씁니다.</b> 받는 분은 주소를 눌러 앱을 받고, 따로 받은 숫자 6자리만 넣으면 됩니다. 깃허브 계정은 필요 없습니다. 그분이 고친 것도 몇 초 안에 이 기기에 들어옵니다.
+  return `<h2 id="shH">주소 나눠 주기</h2><div class="card" id="shCard" style="font-size:14px;line-height:1.6">${on?`다른 기기(PC·실장님 모바일 폰 등)에서 <b>같은 장부를 함께 씁니다.</b> 받는 기기에서 주소를 누르거나 QR을 비추고, <b>이 장부의 비밀번호만 넣으면</b> 장부가 바로 들어옵니다. 숫자 6자리·초대장 붙여넣기는 없습니다. 그 기기에서 고친 것도 몇 초 안에 이 기기에 들어옵니다.
   <div style="font-weight:700;margin:10px 0 4px">① 주소 보내기</div>${row('')}
-  <div id="shQr" style="display:none;text-align:center;margin-top:10px"><img id="shQrImg" alt="" style="width:300px;max-width:94%;image-rendering:pixelated;background:#fff;padding:6px;border-radius:8px"><div class="hint">옆 사람 모바일 폰 카메라로 비추면 바로 자금장부 받기·함께 쓰기 화면이 열립니다</div></div>
-  <div style="font-weight:700;margin:12px 0 4px">② 숫자 6자리 보내기</div>
-  <div id="shCode" style="font-size:34px;letter-spacing:6px;text-align:center;font-weight:800;margin:4px 0;color:#0d3b78">${o?o.code.slice(0,3)+' '+o.code.slice(3):'<span style="font-size:15px;letter-spacing:0;font-weight:600;color:#555">① 주소를 보내면 여기에 숫자가 나옵니다</span>'}</div>
-  ${row('C')}
-  <div class="hint" style="margin-top:8px">숫자는 주소와 다른 길로 보내면 더 안전합니다 (예: 주소는 카카오톡, 숫자는 문자나 전화). 숫자가 없으면 주소만으로는 장부가 열리지 않습니다.</div>
-  <button type="button" class="btn gray" data-sh="new" style="width:100%;margin-top:6px">⚠ 새 주소·새 숫자로 바꾸기 (예전에 보낸 주소는 계속 열립니다)</button>`
+  <div id="shQr" style="display:none;text-align:center;margin-top:10px"><img id="shQrImg" alt="" style="width:300px;max-width:94%;image-rendering:pixelated;background:#fff;padding:6px;border-radius:8px"><div class="hint">다른 모바일 폰 카메라로 비추면 자금장부가 열리고, 비밀번호만 넣으면 장부가 들어옵니다</div></div>
+  <div class="hint" style="margin-top:8px">주소에는 장부를 여는 열쇠가 이 기기 비밀번호로 잠겨 들어 있습니다. 비밀번호를 모르면 주소만으로는 열리지 않습니다. 비밀번호는 주소와 함께 보내지 말고 말로 알려 주세요. 이 기기 비밀번호를 바꾸면 주소도 저절로 새로 만들어집니다.</div>
+  <button type="button" class="btn gray" data-sh="new" style="width:100%;margin-top:6px">⚠ 새 주소로 바꾸기</button>`
   :`이 자금장부(모바일 폰 앱 + PC용)를 받는 주소입니다. 단추를 누르면 주소가 저절로 복사되고 보낼 앱이 바로 열립니다.
   <div style="background:#eef1f5;border-radius:8px;padding:8px;margin:8px 0;font-size:15px;font-weight:700;word-break:break-all;user-select:all;-webkit-user-select:all">${SH_PAGE}</div>${row('')}
   <div id="shQr" style="display:none;text-align:center;margin-top:10px"><img id="shQrImg" alt="" style="width:280px;max-width:92%;image-rendering:pixelated;background:#fff;padding:6px;border-radius:8px"><div class="hint">다른 모바일 폰 카메라로 비추면 앱 받기 화면이 열립니다</div></div>
@@ -1076,14 +1076,14 @@ function shCopy(t){if(A&&A.copyText){try{A.copyText(t);return true}catch(e){}}
 function shScheme(u){try{const f=document.createElement('iframe');f.style.display='none';f.src=u;document.body.appendChild(f);setTimeout(()=>f.remove(),2000)}catch(e){}}
 let shBusy=false;
 async function shGo(how){if(shBusy)return;shBusy=true;try{
-  if(how==='new'){if(!confirm('새 주소와 새 숫자 6자리를 만들까요?\n앞으로 보내는 주소와 숫자가 바뀝니다. 예전에 보낸 주소는 예전 숫자로 계속 열립니다.'))return;shInvOk=false;const o=await shInvEnsure(true);if(o){shRedraw();toast('새 숫자 '+o.code+'를 만들었습니다. ① 주소부터 다시 보내 주세요')}return}
+  if(how==='new'){if(!confirm('새 주소를 만들까요?\n앞으로 보내는 주소가 바뀝니다.'))return;shInvOk=false;const o=await shInvEnsure(true);if(o){shRedraw();toast('새 주소를 만들었습니다')}return}
   const isC=/C$/.test(how);how=how.replace(/C$/,'');
-  let o=null;if(cloud.on&&cloud.key){o=await shInvEnsure(false);if(!o){toast('관리자 확인이 끝나지 않아 보내지 않았습니다');return}if(!$('#shCode')||!/\d/.test($('#shCode').textContent))shRedraw()}
+  let o=null;if(cloud.on&&cloud.key){o=await shInvEnsure(false);if(!o){toast('관리자 확인이 끝나지 않아 보내지 않았습니다');return}}
   if(isC&&!o){toast('먼저 ① 주소를 보내 주세요');return}
   const t=isC?shCodeText(o):shText(o);
   if(how==='qr'){const q=$('#shQr');if(!q)return;if(q.style.display==='block'){q.style.display='none';return}const im=$('#shQrImg');if(im)im.src=shQrUrl(shLink(o));q.style.display='block';return}
-  if(how==='copy'){shCopy(t);toast(isC?'숫자 6자리를 복사했습니다. 보낼 곳에 붙여넣어 주세요':'주소를 복사했습니다. 보낼 대화방에 붙여넣어 주세요'+(o?'. 그다음 ② 숫자 6자리도 보내 주세요':''));return}
-  if(A&&A.sendTo){A.sendTo(t,how);if(o&&!isC)setTimeout(()=>toast('주소를 보냈으면 이어서 ② 숫자 6자리를 보내 주세요'),1500);return}
+  if(how==='copy'){shCopy(t);toast('주소를 복사했습니다. 보낼 대화방에 붙여넣어 주세요'+(o?'. 받는 기기에서는 이 장부 비밀번호만 넣으면 됩니다':''));return}
+  if(A&&A.sendTo){A.sendTo(t,how);return}
   shCopy(t);
   if(!PC&&A&&A.shareText){A.shareText(t);return}
   if(how==='kakao'){shScheme('kakaotalk://');toast((isC?'숫자를':'주소를')+' 복사했습니다. 열린 PC 카카오톡 대화방에 붙여넣어(Ctrl+V) 보내 주세요')}
@@ -1092,7 +1092,7 @@ async function shGo(how){if(shBusy)return;shBusy=true;try{
   else{if(navigator.share)navigator.share({title:'새로고침 자금장부',text:t}).catch(()=>{});else toast((isC?'숫자를':'주소를')+' 복사했습니다. 메일 등 보낼 곳에 붙여넣어(Ctrl+V) 주세요')}
 }finally{shBusy=false}}
 /* 0.100: 받기 페이지·앱 연결로 들어온 초대장 → 숫자 6자리만 넣으면 함께 쓰기 */
-window.fbJoin=function(inv){inv=invNorm(inv);if(!/FBINV1\./.test(inv))return;try{inviteIn(inv)}catch(e){}};
+window.fbJoin=function(inv){inv=invNorm(inv);if(/^FBINV2\./.test(inv)){if(window.__j2lock)return;try{inviteIn2(inv)}catch(e){}return}if(!/FBINV1\./.test(inv))return;try{inviteIn(inv)}catch(e){}};
 document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-sh]');if(b)shGo(b.dataset.sh)});
 /* 087: 다른 사람 모바일 폰과 함께 쓰기 (잠긴 초대장 + 숫자 6자리) */
 async function invKey(code,salt){const b=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -1126,14 +1126,37 @@ function inviteIn(pre,nf){pre=typeof pre==='string'?pre:'';
   <button class="btn big" id="iGo">함께 쓰기 시작</button><button class="btn big gray" id="eC">닫기</button>`,()=>{$('#eC').onclick=close;if(pre)setTimeout(async()=>{try{const t=(await joinClip()).replace(/\s/g,'');if(/^\d{6}$/.test(t)&&!$('#iCode').value){$('#iCode').value=t;$('#iMsg').style.color='#2e7d32';$('#iMsg').textContent='복사해 둔 숫자 6자리를 넣었습니다. 맞으면 [함께 쓰기 시작]을 누르세요'}else $('#iCode').focus()}catch(e){}},300);
   $('#iPaste').onclick=async()=>{let t='';if(A&&A.pasteText)t=A.pasteText();else if(navigator.clipboard)t=await navigator.clipboard.readText().catch(()=>'');if(t)$('#iTx').value=t;else toast('복사해 둔 글이 없습니다. 초대장을 길게 눌러 복사해 주세요')};
   $('#iGo').onclick=async()=>{const msg=t=>{$('#iMsg').textContent=t},code=$('#iCode').value.replace(/\D/g,'');
-    if(!/FBINV1\./.test($('#iTx').value)){msg('초대장 글이 없습니다. 받은 글 전체를 붙여넣어 주세요');return}
+    if(/FBINV2\./.test($('#iTx').value)){close();inviteIn2(invNorm($('#iTx').value));return}
+    if(!/FBINV1\./.test($('#iTx').value)){msg('초대장 글이 없습니다. 받은 주소나 글 전체를 붙여넣어 주세요');return}
     if(code.length!==6){msg('숫자 6자리를 넣어 주세요');return}
     msg('여는 중입니다...');let c;try{c=await invOpen($('#iTx').value,code)}catch(e){msg(e.message==='form'?'초대장 글이 잘렸습니다. 받은 글 전체를 다시 복사해 주세요':'숫자 6자리가 맞지 않습니다. 보낸 분께 다시 확인해 주세요');return}
-    if(cloud.on&&cloud.key===c.key&&cloud.tok===c.tok){const nm=$('#iNm').value.trim();if(nm!==(cloud.nm||'')){cloud.nm=nm;saveCloud()}msg('');close();toast('이미 같은 장부를 함께 쓰고 있습니다');render();return}
-    if(cloud.on&&cloud.key&&!confirm('지금 다른 우편함을 쓰고 있습니다. 초대받은 장부의 우편함으로 바꿀까요?')){msg('');return}
-    const n=st.tx.length+st.con.length+st.acc.length;if(n&&!confirm('이 기기에 있던 기록(계약 '+st.con.length+'건, 거래 '+st.tx.length+'건, 통장 '+st.acc.length+'개)도 함께 쓰는 장부에 합쳐집니다. 합칠까요?\n\n예시 자료라면 [취소]를 누르고 [모두 지우기]를 한 뒤 다시 해 주세요.')){msg('');return}
-    cloud={on:1,repo:c.repo,tok:c.tok,key:c.key,t:c.t||0,nm:$('#iNm').value.trim()};saveCloud();try{localStorage.removeItem('fb1_pendinv')}catch(e){}cloudSha='';cloudEtag='';cloudFp='';cloudSt={k:'',t:'',at:0};
-    msg('');close();jBar(15,'① 초대 확인 ✔ → ② 함께 쓰는 장부 받는 중');let jp=15;const jt=setInterval(()=>{jp=Math.min(90,jp+5);jBar(jp,'② 함께 쓰는 장부 받는 중')},400);await cloudSync(true);clearInterval(jt);render();jBar(100,cloudSt.k==='ok'?'✔ 장부 받음 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':'⚠ '+(cloudSt.t||'우편함을 확인하지 못했습니다'),cloudSt.k!=='ok');toast(cloudSt.k==='ok'?'함께 쓰는 장부를 받았습니다 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':(cloudSt.t||'우편함을 확인하지 못했습니다'))}})}
+    msg('');await invApply(c,$('#iNm').value.trim(),()=>{msg('')})}})}
+/* 초대가 열리면 우편함을 이어 붙이고 장부를 받아 온다 (FBINV1 숫자 6자리 · FBINV2 비밀번호 같이 씀) */
+async function invApply(c,nm,stop){stop=stop||(()=>{});nm=nm||cloud.nm||'';
+    if(cloud.on&&cloud.key===c.key&&cloud.tok===c.tok){if(nm!==(cloud.nm||'')){cloud.nm=nm;saveCloud()}close();try{localStorage.removeItem('fb1_pendinv')}catch(e){}toast('이미 같은 장부를 함께 쓰고 있습니다');render();return true}
+    if(cloud.on&&cloud.key&&!confirm('지금 다른 우편함을 쓰고 있습니다. 받은 주소의 장부 우편함으로 바꿀까요?')){stop();return false}
+    const n=st.tx.length+st.con.length+st.acc.length;if(n&&!confirm('이 기기에 있던 기록(계약 '+st.con.length+'건, 거래 '+st.tx.length+'건, 통장 '+st.acc.length+'개)도 함께 쓰는 장부에 합쳐집니다. 합칠까요?\n\n예시 자료라면 [취소]를 누르고 [모두 지우기]를 한 뒤 다시 해 주세요.')){stop();return false}
+    cloud={on:1,repo:c.repo,tok:c.tok,key:c.key,t:c.t||0,nm};saveCloud();try{localStorage.removeItem('fb1_pendinv')}catch(e){}cloudSha='';cloudEtag='';cloudFp='';cloudSt={k:'',t:'',at:0};
+    close();jBar(15,'① 주소 확인 ✔ → ② 함께 쓰는 장부 받는 중');let jp=15;const jt=setInterval(()=>{jp=Math.min(90,jp+5);jBar(jp,'② 함께 쓰는 장부 받는 중')},400);await cloudSync(true);clearInterval(jt);render();jBar(100,cloudSt.k==='ok'?'✔ 장부 받음 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':'⚠ '+(cloudSt.t||'우편함을 확인하지 못했습니다'),cloudSt.k!=='ok');toast(cloudSt.k==='ok'?'함께 쓰는 장부를 받았습니다 · 계약 '+st.con.length+'건, 거래 '+st.tx.length+'건':(cloudSt.t||'우편함을 확인하지 못했습니다'));return true}
+/* Ver0.111 (대표님 지시: 주소 나눠 주기 QR로 받아 열면 비밀번호만 치고 들어가기): 주소 안의 초대는 보내는 기기의 자금장부 비밀번호로 잠근다 (숫자 6자리 없음).
+   잠금 열쇠 = 비밀번호 지문(PBKDF2 150,000번, 소금 ps) → 다시 PBKDF2 200,000번. 비밀번호 자체는 주소에도 기기에도 없다 */
+async function invMake2(){const L=window.ADMLOCK&&ADMLOCK.cfg();if(!L)throw new Error('nopw');const c=cloudCfgOut();const s=new Uint8Array(16),iv=new Uint8Array(12);crypto.getRandomValues(s);crypto.getRandomValues(iv);
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await invKey(L.h,s),new TextEncoder().encode(JSON.stringify({repo:c.repo,tok:c.tok,key:c.key,t:c.t,by:devName()}))));
+  return 'FBINV2.'+b64e(s)+'.'+b64e(iv)+'.'+b64e(ct)+'.'+L.s}
+function inv2Salt(txt){const m=invNorm(txt).match(/^FBINV2\.[^.]+\.[^.]+\.[^.]+\.([A-Za-z0-9+/=]+)$/);return m?m[1]:''}
+async function invOpen2(txt,pw){const m=invNorm(txt).match(/^FBINV2\.([A-Za-z0-9+/=]+)\.([A-Za-z0-9+/=]+)\.([A-Za-z0-9+/=]+)\.([A-Za-z0-9+/=]+)$/);if(!m)throw new Error('form');
+  const h=await ADMLOCK.hash(pw,m[4]);let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(m[2])},await invKey(h,b64d(m[1])),b64d(m[3]))}catch(e){throw new Error('pw')}
+  const c=JSON.parse(new TextDecoder().decode(pt));c._h=h;c._s=m[4];return c}
+function inviteIn2(inv){const AL=window.ADMLOCK;
+  open(`<h3>🤝 함께 쓰는 자금장부 열기</h3><div class="hint" style="line-height:1.6"><b style="color:#2e7d32;font-size:16px">✔ 받은 주소로 들어왔습니다.</b><br>주소를 보내 준 기기의 <b>자금장부 비밀번호</b>만 넣으면 장부가 바로 들어옵니다.</div>
+  <label>비밀번호</label><input id="i2P" type="password" autocomplete="off" style="font-size:22px">
+  <div id="i2Msg" style="color:#b23b1e;font-size:14px;min-height:20px;margin-top:6px"></div>
+  <button class="btn big" id="i2Go">🔓 열기</button><button class="btn big gray" id="eC">닫기</button>`,()=>{$('#eC').onclick=close;setTimeout(()=>{const p=$('#i2P');if(p)p.focus()},80);
+    const go=async()=>{const p=$('#i2P'),msg=t=>{$('#i2Msg').textContent=t};if(AL&&AL.rate&&AL.rate('pw',5,30)>0){msg('⛔ 너무 빨리 계속 넣어 잠시 막았습니다');return}const a=p.value;if(!a){msg('비밀번호를 넣어 주세요');return}
+      try{window.PWS&&PWS.clear($('#panel'))}catch(e){}p.value='';msg('여는 중입니다...');$('#i2Go').disabled=true;let c=null;try{c=await invOpen2(inv,a)}catch(e){}$('#i2Go').disabled=false;
+      if(!c){msg('비밀번호가 맞지 않습니다. 주소를 보내 준 기기(예: 대표님 모바일 폰)의 자금장부 비밀번호를 넣어 주세요');p.focus();return}
+      delete c._h;delete c._s;msg('');await invApply(c,'',()=>{})};
+    $('#i2Go').onclick=go;$('#i2P').onkeydown=e=>{if(e.key==='Enter')go()}})}
 /* 086: 바탕화면·홈 화면 바로가기 */
 function scBrowser(){const u=navigator.userAgent;if(/Edg\//.test(u))return 'edge';if(/Whale\//.test(u))return 'whale';if(/Chrome\//.test(u))return 'chrome';return ''}
 function scName(){return {edge:'엣지',whale:'웨일',chrome:'크롬'}[scBrowser()]||'기본 브라우저'}
@@ -1371,7 +1394,28 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
     if(!document.getElementById('alk-css')){try{AL.open&&0}catch(x){}}
     box.innerHTML='<div class="alk-box" style="max-width:420px">'+html+'</div>';return q=>box.querySelector(q)}
   function done(c){setUn(c.h);if(box){box.remove();box=null}}
-  function setup(){const q=cover('<h3>🔒 자금장부 잠금 비밀번호 정하기</h3><div class="alk-note">자금장부는 회사 돈 기록이라 <b>켤 때마다 비밀번호</b>'+(isApp?'(또는 지문)':'')+'로 엽니다. 이 기기에서 쓸 비밀번호를 정해 주세요. 관리자 기능(⚠ 단추)도 같은 비밀번호입니다.<br><b style="color:#c0392b">잊으면 장부를 열 수 없습니다. 종이에 적어 안전한 곳에 두십시오.</b></div>'+
+  /* Ver0.111: 주소 나눠 주기로 받은 주소(#j=FBINV2…, 앱은 fundbook://join)를 잠금 화면이 먼저 받아, 비밀번호 한 번으로 잠금과 장부 연결을 함께 한다 */
+  let J2='';try{let pj='';const hh=location.hash.match(/[#&]j=([^&]+)/);if(hh){pj=decodeURIComponent(hh[1]);history.replaceState(null,'',location.pathname+location.search)}else if(A&&A.takeJoin){pj=String(A.takeJoin()||'')}
+    if(pj){pj=invNorm(pj);window.__pendJ=pj;try{localStorage.setItem('fb1_pendinv',pj)}catch(e){}if(/^FBINV2\./.test(pj)){J2=pj;window.__j2lock=true}}}catch(e){}
+  /* 앱을 처음 설치하고 [열기]로 바로 연 경우: 받기 페이지가 복사해 둔 주소를 읽어 씀 */
+  if(!J2&&!AL.cfg()&&A&&A.pasteText&&!A.isPC){try{const t=String(A.pasteText()||'');if(/FBINV2\./.test(t)){J2=invNorm(t);window.__j2lock=true}}catch(e){}}
+  const j2End=()=>{J2='';window.__j2lock=false;window.__pendJ=''};
+  const tryJ2=async a=>{if(!J2)return;const inv=J2;j2End();let c=null;try{c=await invOpen2(inv,a)}catch(e){}
+    if(c){delete c._h;delete c._s;await invApply(c,'')}else setTimeout(()=>inviteIn2(inv),300)};
+  function setup2(){const q=cover('<h3>🤝 함께 쓰는 자금장부 열기</h3><div class="alk-note">받은 주소로 들어왔습니다. 주소를 보내 준 기기의 <b>자금장부 비밀번호</b>만 넣으면 장부가 바로 들어옵니다. 이 기기도 같은 비밀번호로 잠깁니다.</div>'+
+      '<label>비밀번호<input id="olN1" type="password" autocomplete="new-password"></label><label style="font-size:14px"><input type="checkbox" id="olSee"> 비밀번호 보기</label><div class="alk-msg" id="olMsg"></div><div class="alk-row"><button class="alk-b" id="olSave">🔓 열기</button></div>'+
+      '<button class="alk-b" id="olNew" style="width:100%;margin-top:12px;background:#8a8a8a;font-size:14px">이 주소를 쓰지 않고 새 장부로 시작</button>');
+    q('#olSee').onchange=ev=>{q('#olN1').type=ev.target.checked?'text':'password'};setTimeout(()=>{if(box)q('#olN1').focus()},80);
+    q('#olNew').onclick=()=>{j2End();try{localStorage.removeItem('fb1_pendinv')}catch(e){}setup()};
+    const m=q('#olMsg'),sb=q('#olSave');let tm=0;
+    const tick=()=>{if(!box){clearInterval(tm);return}const L=AL.lockLeft();if(L>0){const sec=Math.ceil(L/1000);m.textContent='⛔ 비밀번호를 여러 번 틀려 '+Math.floor(sec/60)+'분 '+(sec%60)+'초 동안 넣을 수 없습니다';sb.disabled=true}else if(sb.disabled&&sb.textContent!=='여는 중…'){m.textContent='';sb.disabled=false}};tick();tm=setInterval(tick,1000);
+    const go=async()=>{if(AL.lockLeft()>0)return;if(AL.rate('pw',5,30)>0){m.textContent='⛔ 너무 빨리 계속 넣어 잠시 막았습니다';return}const a=q('#olN1').value;if(!a){m.textContent='비밀번호를 넣어 주세요';return}
+      PWS.clear(box);sb.disabled=true;sb.textContent='여는 중…';let c=null;try{c=await invOpen2(J2,a)}catch(e){}sb.textContent='🔓 열기';sb.disabled=false;
+      if(!c){const f=AL.failG();f.n=(f.n||0)+1;if(f.n>=5){f.n=0;f.until=Date.now()+10*60000;AL.failS(f);tick()}else{AL.failS(f);m.textContent='비밀번호가 맞지 않습니다 ('+f.n+'/5번 틀림, 5번 틀리면 10분 동안 막힘). 주소를 보내 준 기기의 자금장부 비밀번호를 넣어 주세요'}q('#olN1').focus();return}
+      AL.failS({});const x={s:c._s,h:c._h,n:5,m:10,at:new Date().toISOString(),open:1};try{await AL.o.put(x)}catch(er){m.textContent='저장하지 못했습니다';return}
+      clearInterval(tm);done(x);j2End();delete c._h;delete c._s;await invApply(c,'');offer()};
+    sb.onclick=go;q('#olN1').onkeydown=ev=>{if(ev.key==='Enter')go()}}
+  function setup(){if(J2)return setup2();const q=cover('<h3>🔒 자금장부 잠금 비밀번호 정하기</h3><div class="alk-note">자금장부는 회사 돈 기록이라 <b>켤 때마다 비밀번호</b>'+(isApp?'(또는 지문)':'')+'로 엽니다. 이 기기에서 쓸 비밀번호를 정해 주세요. 관리자 기능(⚠ 단추)도 같은 비밀번호입니다.<br><b style="color:#c0392b">잊으면 장부를 열 수 없습니다. 종이에 적어 안전한 곳에 두십시오.</b></div>'+
       '<label>새 비밀번호 (4자 이상, 한 번만 넣으면 됩니다)<input id="olN1" type="password" autocomplete="new-password"></label>'+
       '<label style="font-size:14px"><input type="checkbox" id="olSee"> 비밀번호 보기</label><div class="alk-msg" id="olMsg"></div><div class="alk-row"><button class="alk-b" id="olSave">💾 정하고 열기</button></div>');
     try{if(!document.getElementById('alk-css')){const s=document.createElement('style');s.id='alk-css-ol';s.textContent='.alk-bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}.alk-box{background:#fff;color:#222;border-radius:14px;padding:18px;width:92%;box-sizing:border-box;font-size:16px;line-height:1.6}.alk-box input[type=password],.alk-box input[type=text]{font-size:18px;width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:8px}.alk-b{font-size:17px;padding:10px 14px;border:0;border-radius:9px;background:#2e7d32;color:#fff;flex:1}.alk-b.b{background:#2b5fa8}.alk-row{display:flex;gap:8px;margin-top:10px}.alk-note{font-size:14px;color:#555}.alk-msg{min-height:24px;color:#c0392b;font-weight:700;margin-top:6px}';document.head.appendChild(s)}}catch(x){}
@@ -1395,7 +1439,7 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
     const ok=()=>{AL.failS({});clearInterval(tm);done(c);offer()};
     const go=async()=>{if(AL.lockLeft()>0)return;if(AL.rate('pw',5,30)>0){tick();return}const a=p.value;if(!a){m.textContent='비밀번호를 넣어 주세요';return}
       PWS.clear(box);gb.disabled=true;gb.textContent='확인 중…';let h='';try{h=await AL.hash(a,c.s)}catch(er){}gb.textContent='🔓 열기';gb.disabled=false;
-      if(h===c.h){ok();return}bad()};
+      if(h===c.h){ok();tryJ2(a);return}bad()};
     const bad=()=>{const f=AL.failG();f.n=(f.n||0)+1;p.value='';
       if(f.n>=c.n){f.n=0;f.until=Date.now()+c.m*60000;AL.failS(f);tick()}else{AL.failS(f);m.textContent='비밀번호가 맞지 않습니다 ('+f.n+'/'+c.n+'번 틀림, '+c.n+'번 틀리면 '+c.m+'분 동안 막힘)';p.focus()}};
     /* 0.105 [👆＋ 지문 추가]: 주인만 추가하도록 비밀번호 확인 → 지문(Windows Hello) 등록 → 열림. 기기에 지문이 없으면 등록 화면 안내 */
@@ -1416,7 +1460,7 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
       m.textContent='지문을 추가하지 못했습니다. 다시 [👆＋ 지문 추가]를 누르거나 [🔓 열기]로 여세요.'};
     ab.onclick=addFp;
     gb.onclick=go;p.onkeydown=ev=>{if(ev.key==='Enter')go()};
-    const bb=q('#olBio');if(bb){const fb=async()=>{if(AL.lockLeft()>0)return;bb.disabled=true;const r=await AL.bioAsk(false);bb.disabled=false;if(r.ok){ok();return}if(r.m&&r.m!=='cancel')m.textContent='지문으로 열지 못했습니다 (비밀번호로 열어 주세요)'};bb.onclick=fb;setTimeout(fb,350)}
+    const bb=q('#olBio');if(bb){const fb=async()=>{if(AL.lockLeft()>0)return;bb.disabled=true;const r=await AL.bioAsk(false);bb.disabled=false;if(r.ok){ok();if(J2){const v=J2;j2End();setTimeout(()=>inviteIn2(v),300)}return}if(r.m&&r.m!=='cancel')m.textContent='지문으로 열지 못했습니다 (비밀번호로 열어 주세요)'};bb.onclick=fb;setTimeout(fb,350)}
     else setTimeout(()=>{if(box&&!p.disabled)p.focus()},80)}
   try{localStorage.removeItem('alk_fb_trust')}catch(e){}
   window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{setUn(null);ask()},isLocked:()=>!!box};
@@ -1836,7 +1880,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='109';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='111';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
@@ -1904,7 +1948,7 @@ undoBase();undoBtns();
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.cno');document.querySelectorAll('.cno.on').forEach(x=>{if(x!==c)x.classList.remove('on')});if(c&&!c.closest('.item'))c.classList.toggle('on')});
 /* 1.0.1: 다른 앱에서 [공유]·[다른 앱으로 열기]로 받은 파일 */
 /* 0.100: 앱 연결(fundbook://join)이나 웹 주소(#j=)로 들어온 함께 쓰기 초대 */
-setTimeout(()=>{try{let j=A&&A.takeJoin?A.takeJoin():'';const h=location.hash.match(/[#&]j=([^&]+)/);if(!j&&h){j=decodeURIComponent(h[1]);history.replaceState(null,'',location.pathname+location.search)}if(j){try{localStorage.setItem('fb1_pendinv',invNorm(j))}catch(e){}window.fbJoin(j)}else joinPeek()}catch(e){}},600);
+setTimeout(()=>{try{let j=window.__pendJ||(A&&A.takeJoin?A.takeJoin():'');window.__pendJ='';const h=location.hash.match(/[#&]j=([^&]+)/);if(!j&&h){j=decodeURIComponent(h[1]);history.replaceState(null,'',location.pathname+location.search)}if(j){try{localStorage.setItem('fb1_pendinv',invNorm(j))}catch(e){}window.fbJoin(j)}else joinPeek()}catch(e){}},600);
 setTimeout(()=>{const b=A&&A.takeIncoming?A.takeIncoming():'';if(b)window.onPickedFile(b)},300);
 /* 1.3.8 (070): 탭·단추·고르기 칸에도 마우스를 대면(모바일 폰은 길게 누르면) 영어 원어와 어원·유래·현대 쓰임새·음차 말풍선 */
 const WORDS={
