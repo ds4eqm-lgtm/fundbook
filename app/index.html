@@ -1021,7 +1021,7 @@ async function updResp(name){if(name==='ver.json'){updSrc='';
   return fetch(PUB_UPD+encodeURIComponent(name)+'?t='+Date.now(),{cache:'no-store'})}
 async function updFetch(name,bin){const r=await updResp(name);if(!r.ok)throw new Error('http'+r.status);return bin?new Uint8Array(await r.arrayBuffer()):await r.text()}
 async function sha256hex(u8){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',u8))).map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function updCheck(force){if(LAN)return;if(location.protocol==='https:'){if(force){toast('웹 화면은 열 때마다 가장 새 판입니다. 새로 불러옵니다');setTimeout(()=>location.reload(),1500)}return}if(force)toast('새 판이 있는지 확인하는 중입니다');
+async function updCheck(force){if(LAN)return;if(location.protocol==='https:'){if(force){toast('웹 화면은 열 때마다 가장 새 판입니다. 새로 불러옵니다');/*2026-12-11*/try{window.fbUpdPass&&window.fbUpdPass(FNUM)}catch(e){}setTimeout(()=>{try{window.fbUpdPass&&window.fbUpdPass(FNUM)}catch(e){}location.reload()},1500)}return}if(force)toast('새 판이 있는지 확인하는 중입니다');
   try{const j=JSON.parse(await updFetch('ver.json'));if(!/^\d{3}$/.test(j.v||''))throw new Error('ver');updInfo=j;
     if(+j.v>+FNUM){if(force||updAsked!==j.v){updAsked=j.v;updAuto(j)}}else if(force)toast('지금 '+VN(FNUM)+'이 가장 새 버전입니다')}
   catch(e){if(force)toast(String(e.message).startsWith('http404')?'아직 올라온 새 버전이 없습니다':'새 버전을 확인하지 못했습니다')}
@@ -1504,16 +1504,21 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
     const bb=q('#olBio');if(bb){const fb=async()=>{if(AL.lockLeft()>0)return;bb.disabled=true;const r=await AL.bioAsk(false);bb.disabled=false;if(r.ok){ok();if(J2){const v=J2;j2End();setTimeout(()=>inviteIn2(v),300)}return}if(r.m&&r.m!=='cancel')m.textContent='지문으로 열지 못했습니다 (비밀번호로 열어 주세요)'};bb.onclick=fb;setTimeout(fb,350)}
     else setTimeout(()=>{if(box&&!p.disabled)p.focus()},80)}
   try{localStorage.removeItem('alk_fb_trust')}catch(e){}
-  window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{setUn(null);ask()},isLocked:()=>!!box,
+  window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{try{window.fbUpdPassClear&&window.fbUpdPassClear()}catch(e){}setUn(null);ask()},isLocked:()=>!!box,
     adopt:(o,n)=>{if(o&&unH===o.h)setUn(n.h);if(box&&!document.getElementById('olN1'))ask()}}; /* Ver0.118: 다른 기기에서 바꾼 비밀번호를 받아도 지금 열린 화면은 그대로, 잠금 화면이면 새 설정으로 다시 그림 */
-  /* Ver0.108 (대표님 지시: 업데이트는 비밀번호 다시 묻기에서 빼기): 비밀번호로 열어 둔 상태에서 [⟳ 업데이트]·저절로 업데이트가 시작되면 한 번 쓰는 통행증을 남긴다.
-     새 판으로 다시 열릴 때 (5분 안, 실제로 더 새 판, 비밀번호 그대로일 때만) 한 번만 묻지 않고 연다. 통행증은 읽자마자 지운다. 다른 때(새로 켬, 30초 넘게 다른 화면)는 그대로 묻는다 */
-  const UPK='fb1_updpass',UPT=5*60000,myV=()=>{const m=String(document.title).match(/Ver0\.(\d+)/);return m?m[1]:''};
-  window.fbUpdPass=to=>{try{const c=AL.cfg();if(!c||box||!unlocked())return;localStorage.setItem(UPK,JSON.stringify({t:Date.now(),from:myV(),to:String(to),ch:c.h}))}catch(e){}};
-  const upFresh=()=>{try{const P=JSON.parse(localStorage.getItem(UPK)||'null');return !!(P&&Date.now()-P.t<UPT&&Date.now()>=P.t)}catch(e){return false}};
+  /* Ver0.108 (대표님 지시: 업데이트는 비밀번호 다시 묻기에서 빼기): 비밀번호로 열어 둔 상태에서 [⟳ 업데이트]·저절로 업데이트가 시작되면 통행증을 남긴다.
+     2026-12-11 대표님 지시 (모든 프로그램): 로그인한 뒤에는 업데이트를 한 번 누르든 연달아 누르든 비밀번호를 다시 묻지 않음. 처음 켤 때만 물음.
+     → 통행증은 10분 동안 몇 번이고 씀 (연달아 눌러 설치 창이 여러 번 떠서 여러 번 다시 켜져도 묻지 않음, 예전에는 한 번 쓰면 지워져 두 번째부터 물었음).
+     → 웹판 [⟳ 업데이트](새로 불러오기)도 통행증을 남김 (예전에는 안 남겨 누를 때마다 물었음). 같은 판으로 다시 열려도 됨, 옛 판으로 내려가면 안 됨.
+     → 비밀번호가 바뀌면 맞지 않아 다시 물음. [잠그기]를 누르면 통행증도 지움. 새로 켬·30초 넘게 다른 화면은 그대로 묻는다 */
+  const UPK='fb1_updpass',UPT=10*60000,myV=()=>{const m=String(document.title).match(/Ver0\.(\d+)/);return m?m[1]:''};
+  const upGet=()=>{try{const P=JSON.parse(localStorage.getItem(UPK)||'null');if(P&&Date.now()>=P.t&&Date.now()-P.t<UPT)return P;if(P)localStorage.removeItem(UPK)}catch(e){}return null};
+  window.fbUpdPass=to=>{try{const c=AL.cfg();if(!c||box||!unlocked())return;const v=myV(),P=upGet();localStorage.setItem(UPK,JSON.stringify({t:Date.now(),from:P&&P.ch===c.h&&+P.from<+v?P.from:v,to:String(to||v),ch:c.h}))}catch(e){}};
+  window.fbUpdPassClear=()=>{try{localStorage.removeItem(UPK)}catch(e){}};
+  const upFresh=()=>!!upGet();
   let upUsed=false;
-  try{const P=JSON.parse(localStorage.getItem(UPK)||'null'),c=AL.cfg(),v=myV();
-    if(P&&(P.to===v||+v>+P.from)){localStorage.removeItem(UPK);if(c&&P.ch===c.h&&+v>+P.from&&Date.now()-P.t<UPT&&Date.now()>=P.t){setUn(c.h);upUsed=true;setTimeout(()=>{try{toast('✔ 새 판 Ver0.'+v+'으로 바뀌었습니다. 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다',9000)}catch(e){}},1200)}}}catch(e){}
+  try{const P=upGet(),c=AL.cfg(),v=myV();
+    if(P&&c&&P.ch===c.h&&+v>=+P.from){setUn(c.h);upUsed=true;const nw=+v>+P.from;setTimeout(()=>{try{toast(nw?'✔ 새 판 Ver0.'+v+'으로 바뀌었습니다. 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다':'✔ 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다',9000)}catch(e){}},1200)}}catch(e){}
   if(!unlocked())ask();
   document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>IDLE&&!box){if(upFresh()&&unlocked()){hidAt=0;return}setUn(null);ask()}});
 })();
