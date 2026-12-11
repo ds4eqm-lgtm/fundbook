@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.114</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver0.117</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -174,7 +174,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.24',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.25',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -1368,11 +1368,13 @@ PWS.eq=async(hf,a,c)=>{if(!c||!c.s)return false;for(const v of PWS.cands(a)){let
 PWS.lat=v=>PWS.half(v).replace(/[가-힣ㄱ-ㅣ]/g,ch=>{const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3){const i=c-0xAC00;return (PWS.K[PWS.C[Math.floor(i/588)]]||'')+(PWS.K[PWS.V[Math.floor(i%588/28)]]||'')+(PWS.K[PWS.T[i%28]]||'')}return PWS.K[ch]||ch});
 PWS.fix=el=>{if(!el||el.tagName!=='INPUT')return;el.setAttribute('autocomplete',el.getAttribute('inputmode')==='numeric'?'off':'off');el.setAttribute('data-lpignore','true');el.setAttribute('data-1p-ignore','true');el.setAttribute('data-form-type','other');el.spellcheck=false;el.setAttribute('autocapitalize','off');el.setAttribute('autocorrect','off');
   if(!el.dataset.pwsN){el.dataset.pwsN=1;el.name='x'+Math.random().toString(36).slice(2,9);
-    el.addEventListener('input',()=>{if(PWS.RX.test(el.value)&&!el.isComposing){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
+    /* Ver0.117: 한글 입력기가 글자를 만드는 중(조합 중)이거나 막 끝낸 때에 값을 바꾸면 입력기가 같은 글자를 한 번 더 넣어 숫자·글자가 두 번씩 들어감 → 그때는 손대지 않고, 칸을 떠날 때와 읽을 때 바꿈 */
+    el.addEventListener('compositionstart',()=>{el._cmp=1});el.addEventListener('compositionend',()=>{el._cmp=0;el._ce=Date.now()});
+    el.addEventListener('input',ev=>{if(ev.isComposing||el._cmp||ev.inputType==='insertCompositionText'||Date.now()-(el._ce||0)<1500)return;if(PWS.RX.test(el.value)){const p=el.selectionStart,o=el.value,n=PWS.lat(o);el.value=n;try{el.setSelectionRange(p+n.length-o.length,p+n.length-o.length)}catch(e){}}});
+    el.addEventListener('blur',()=>{if(PWS.RX.test(el.value))el.value=PWS.lat(el.value)});
     /* 0.103 브라우저가 몰래 채운 값은 즉시 지움 (사람이 친 것만 남김) */el.addEventListener('keydown',()=>{el.dataset.typed=1});el.addEventListener('beforeinput',ev=>{if(ev.inputType&&/^(insertText|insertCompositionText|deleteContent|insertFromComposition|insertReplacementText)/.test(ev.inputType)&&ev.inputType!=='insertReplacementText')el.dataset.typed=1});
     el.addEventListener('input',ev=>{if(!el.dataset.typed&&el.value){el.value='';PWS.said()}});el.addEventListener('animationstart',ev=>{if(ev.animationName==='pwsAF'){el.value='';PWS.said()}});
     el.addEventListener('focus',()=>{if(!el.dataset.typed&&el.value){el.value='';PWS.said()}});[0,300,900,1800,3500].forEach(t=>setTimeout(()=>{if(!el.dataset.typed&&el.value){el.value='';PWS.said()}},t));
-    el.addEventListener('compositionend',()=>setTimeout(()=>{if(PWS.RX.test(el.value))el.value=PWS.lat(el.value)},0));
     if(!PWS.ok){el.readOnly=true;el.addEventListener('focus',()=>{el.readOnly=false},{once:true})}}
   if(PWS.ok&&el.type==='password'){el.type='text';el.classList.add('pws')}};
 PWS.said=()=>{const n=Date.now();if(n-(PWS.st||0)<4000)return;PWS.st=n;try{toast('브라우저가 채운 비밀번호는 지웠습니다. 직접 쳐 주세요',6000)}catch(e){}};
@@ -1887,7 +1889,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='116';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='117';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
