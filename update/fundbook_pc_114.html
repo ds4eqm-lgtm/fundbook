@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver0.111</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver0.114</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -174,7 +174,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.19',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.22',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -190,7 +190,7 @@ header{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding
 header h1{font-size:19px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
 header h1 small{font-size:12px;opacity:.75;font-weight:400}
 .cno{position:relative;border-bottom:1px dotted #6a8bb0;cursor:help;outline:none}.selTip{position:relative}.selTip .tipb{left:0;right:auto}.tipb .tr{margin-top:5px;display:grid;grid-template-columns:78px 1fr;gap:4px}.tipb .tr span{color:#9fc3ea;font-weight:600}.item .l:hover .cno .tipb{display:block}.item .l:hover .s{overflow:visible}.tipb b{font-weight:700}.selTip:hover .tipb{display:block}.tipb:empty{display:none!important}.cno .tipb,.selTip .tipb{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:max-content;max-width:min(440px,86vw);background:#1f2d3d;color:#fff;font-size:13px;font-weight:400;padding:9px 11px;border-radius:8px;text-align:left;white-space:normal;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.25)}.cno.left .tipb{left:0;right:auto}.item .s:has(.cno:hover),.item .s:has(.cno:focus){overflow:visible}.item .l:has(.tag:hover) .cno .tipb{display:none!important}.outbar{display:flex;justify-content:flex-end;margin:0 0 10px}.outb{border:1px solid var(--line);background:#fff;color:var(--blue);border-radius:18px;padding:6px 14px;font-size:14px;font-weight:600}.opv{margin-top:14px;border:1px solid var(--line);border-radius:10px;padding:10px;max-height:55vh;overflow:auto;background:#fff}.rp{font-size:12px;color:#222}.rh{border-bottom:2px solid var(--blue);padding-bottom:6px;margin-bottom:8px}.rt{font-size:16px;font-weight:700;color:var(--blue)}.rm{color:#666;margin-top:2px}.rs{font-weight:700;margin:12px 0 4px;color:var(--blue)}.rtb{border-collapse:collapse;width:100%}.rtb th,.rtb td{border:1px solid #ccd;padding:3px 5px;text-align:left;white-space:nowrap}.rtb th{background:#eef2f7}.rtb .n{text-align:right}.rtb tr.tot td{font-weight:700;background:#f6f6f6}.rn{color:#888;padding:4px 0}#printArea{display:none}@media print{.rtb th{position:static!important;box-shadow:none!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important}body{background:#fff!important}@page{size:A4 landscape;margin:10mm}.rp{font-size:10px}.rtb th,.rtb td{white-space:normal}.rtb tr{page-break-inside:avoid}}#wtip{display:none;position:fixed;z-index:99;width:max-content;max-width:min(440px,92vw);background:#1f2d3d;color:#fff;font-size:13px;font-weight:400;padding:9px 11px;border-radius:8px;text-align:left;white-space:normal;line-height:1.55;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}.cno:hover .tipb,.cno:focus .tipb,.cno.on .tipb{display:block}
-.hb{display:flex;flex-direction:row-reverse;align-items:center;gap:6px}.hb button{font:inherit;font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;white-space:nowrap}.hb button:disabled{opacity:.35;cursor:default}.hb small{white-space:nowrap}header h1{word-break:keep-all}.vtag{display:inline-block;font-size:12px!important;opacity:1!important;font-weight:700!important;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 7px;margin-right:7px;vertical-align:middle;white-space:nowrap}@media(max-width:520px){.hb{flex-wrap:wrap;justify-content:flex-start;row-gap:4px}}
+.hb{display:flex;flex-direction:row-reverse;align-items:center;gap:6px}.hb button{font:inherit;font-size:12px;font-weight:600;padding:4px 9px;border-radius:12px;border:1px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;white-space:nowrap}.hb button:disabled{opacity:.35;cursor:default}.hb small{white-space:nowrap}header h1{word-break:keep-all}.vtag{display:inline-block;font-size:12px!important;opacity:1!important;font-weight:700!important;background:rgba(255,255,255,.18);border-radius:8px;padding:2px 7px;margin-right:7px;vertical-align:middle;white-space:nowrap}@media(max-width:520px){.hb{flex-wrap:wrap;justify-content:flex-start;row-gap:4px;width:100%}header h1{flex-wrap:wrap;row-gap:6px}}
 nav{display:flex}
 nav button{flex:1;background:none;border:0;color:#cfe0f0;font-size:15px;padding:10px 0 12px;border-bottom:4px solid transparent}
 nav button.on{color:#fff;font-weight:700;border-bottom-color:#fff}
@@ -256,7 +256,7 @@ table.plan tr.done td{color:#999}table.plan tr.late td{color:#b23b1e;font-weight
 .kohint{font-size:14px;margin-top:6px;background:#eef5ff;border:1px solid #b9d3f0;border-radius:8px;padding:7px 10px;color:#1F4E78;cursor:pointer}
 .kohint b{font-size:15px}
 </style></head><body>
-<header><div id="lanbar" style="display:none;font-size:13px;padding:6px 10px;margin:0 -16px 8px;background:#2e7d32"></div><div id="cbar" style="display:none;font-size:13px;padding:6px 10px;margin:-8px -16px 8px;background:#1b5e3a"></div><h1><span class="tl"><small id="ver" class="vtag"></small>새로고침 자금장부</span> <span class="hb"><button type="button" id="updB" title="지금 바로 새 판이 있는지 확인합니다. 있으면 ① 받기 N% → ② 설치 N% 로 저절로 바꿉니다. 장부와 설정은 그대로 남습니다" style="background:#e3f2fd;color:#0d47a1;border-color:#e3f2fd">⟳ 업데이트</button><button type="button" id="scTop" title="누르면 &quot;설치하시겠습니까?&quot;를 묻고, 컴퓨터(모바일 폰) 켤 때 같이 시작 · 시작 화면 고정 · 작업 표시줄(홈 화면 아래 줄) 고정 · 바탕화면(홈 화면) 바로가기 가운데 원하는 것을 체크로 골라 한 번에 만듭니다. 이미 있으면 새 아이콘으로 바꿉니다. 장부는 그대로입니다" style="background:#fff8e1;color:#5d4200;border-color:#ffd54a">📌 바탕화면 바로가기</button><button type="button" id="histB" title="넣기·고치기·지우기 기록을 보고, 직전 취소·다시·그때 고친 것만 되돌리기를 합니다">📜 고친 기록</button><button type="button" id="redoB">↷ 다시</button><button type="button" id="undoB">↶ 되돌리기</button></span></h1>
+<header><div id="lanbar" style="display:none;font-size:13px;padding:6px 10px;margin:0 -16px 8px;background:#2e7d32"></div><div id="cbar" style="display:none;font-size:13px;padding:6px 10px;margin:-8px -16px 8px;background:#1b5e3a"></div><h1><span class="tl"><small id="ver" class="vtag"></small>새로고침 자금장부</span> <span class="hb"><button type="button" id="updB" title="지금 바로 새 판이 있는지 확인합니다. 있으면 ① 받기 N% → ② 설치 N% 로 저절로 바꿉니다. 장부와 설정은 그대로 남습니다" style="background:#e3f2fd;color:#0d47a1;border-color:#e3f2fd">⟳ 업데이트</button><button type="button" id="scTop" title="누르면 &quot;설치하시겠습니까?&quot;를 묻고, 컴퓨터(모바일 폰) 켤 때 같이 시작 · 시작 화면 고정 · 작업 표시줄(홈 화면 아래 줄) 고정 · 바탕화면(홈 화면) 바로가기 가운데 원하는 것을 체크로 골라 한 번에 만듭니다. 이미 있으면 새 아이콘으로 바꿉니다. 장부는 그대로입니다" style="background:#fff8e1;color:#5d4200;border-color:#ffd54a">📌 바탕화면 바로가기</button><button type="button" id="histB" title="넣기·고치기·지우기 기록을 보고, 직전 취소·다시·그때 고친 것만 되돌리기를 합니다">📜 고친 기록</button><span class="hpair" style="display:inline-flex;gap:6px;flex-direction:row"><button type="button" id="undoB" style="background:#ffedd5;color:#7c2d12;border-color:#ffedd5">◀ 뒤로 되돌리기</button><button type="button" id="redoB" style="background:#d4edda;color:#14532d;border-color:#d4edda">앞으로 되돌리기 ▶</button></span></span></h1>
 <nav id="nav"><button data-t="sum" class="on">요약</button><button data-t="tx">거래</button><button data-t="con">계약</button><button data-t="acc">통장</button><button data-t="more">보내기</button></nav></header>
 <main id="main"></main>
 <button class="fab" id="fab">+</button>
@@ -310,7 +310,7 @@ function recName(k,r){if(!r)return '';try{if(k==='tx')return txName(r);if(k==='c
 function itName(x){let r=null;try{r=JSON.parse(x.a||x.b||'null')}catch(e){}return HK[x.k]+' '+HOP[x.op]+': '+recName(x.k,r)}
 function histAdd(it,now){if(!it.length)return;const n=histNext||{};
   const g={id:n.id||('h'+now.toString(36)+Math.random().toString(36).slice(2,6)),at:now,u:now,dv:devId(),dn:(()=>{try{return devName()}catch(e){return PC?'PC':'모바일 폰'}})(),tag:n.tag||'n',w:itName(it[0])+(it.length>1?' 외 '+(it.length-1)+'건':''),cnt:it.length};
-  if(n.rv)g.rv=n.rv;
+  if(n.rv)g.rv=n.rv;if(n.ot){g.ot=n.ot;g.ow=n.ow||''}if(n.rt)g.rt=n.rt;
   if(it.length>HBIG){g.big=1;g.it=it.slice(0,HBIG).map(x=>({k:x.k,rid:x.rid,op:x.op,n:itName(x)}))}else g.it=it;
   st.hist=histMerge(histMerge(lastHist,st.hist),[g]);lastHist=st.hist}
 function findRec(k,rid){return (st[k]||[]).find(r=>r.id===rid)}
@@ -332,20 +332,20 @@ function histRevert(id){const G=(st.hist||[]).find(g=>g.id===id);if(!G)return;
   const nid='h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);G.rvBy=nid;G.rvAt=Date.now();G.u=Date.now();
   histNext={id:nid,tag:'rv',rv:G.id};save();
   if(!(st.hist||[]).some(g=>g.id===nid)){const g2=(st.hist||[]).find(g=>g.id===G.id);if(g2){delete g2.rvBy;delete g2.rvAt}toast('바뀐 것이 없어 되돌리지 않았습니다')}
-  else toast('되돌렸습니다: '+G.w);render();histOpen()}
-var HTAG={n:'',undo:'↶ 직전 취소',redo:'↷ 다시',rv:'📜 기록에서 되돌림',imp:'📥 엑셀 불러오기',clr:'🗑 모두 지움',unimp:'↶ 불러오기 전으로',ex:'예시 넣기'};
+  else toast('◀ 되돌렸습니다: '+G.w+' · 그 기록을 고친 시각 '+fullT(G.at),12000);render();histOpen()}
+var HTAG={n:'',undo:'◀ 뒤로 되돌림',redo:'앞으로 되돌림 ▶',rv:'📜 기록에서 되돌림',imp:'📥 엑셀 불러오기',clr:'🗑 모두 지움',unimp:'↶ 불러오기 전으로',ex:'예시 넣기'};
 var histF='all',histN=60;
 function histOpen(){const all=(st.hist||[]).slice().reverse(),L=all.filter(g=>histF==='all'||(g.it||[]).some(x=>x.k===histF));
   const cl='<button type="button" class="btn gray hX" style="width:auto;padding:6px 14px;margin:0">닫기</button>';
   let h=`<div style="position:sticky;top:-16px;background:#fff;z-index:2;padding:6px 0 8px;border-bottom:1px solid #ddd"><div style="display:flex;align-items:center;gap:8px"><h3 style="margin:0;flex:1">📜 고친 기록</h3>${cl}</div>
-  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" id="hU" style="width:auto;flex:1;margin:0" ${undoS.length?'':'disabled'}>↶ 직전 취소</button><button type="button" class="btn gray" id="hR" style="width:auto;flex:1;margin:0" ${redoS.length?'':'disabled'}>↷ 다시</button>
-  <select id="hF" style="width:auto;flex:1;margin:0"><option value="all">전체</option><option value="tx">거래</option><option value="con">계약</option><option value="acc">통장</option></select></div></div>
-  <div class="hint" style="line-height:1.6;margin:8px 0">넣기·고치기·지우기를 할 때마다 여기에 남습니다 (최근 ${HMAX}번, 함께 쓰는 기기 것도 들어옵니다). [↶ 직전 취소]는 이 기기에서 마지막으로 고친 것을 되돌리고, [↷ 다시]는 취소한 것을 다시 합니다. 기록마다 [자세히]로 전→후를 보고 [↶ 이것 되돌리기]로 그때 고친 것만 되돌릴 수 있습니다.</div>`;
+  <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn" id="hU" style="width:auto;flex:1;margin:0;background:#c2410c" ${undoS.length?'':'disabled'}>◀ 뒤로 되돌리기</button><button type="button" class="btn" id="hR" style="width:auto;flex:1;margin:0;background:#15803d" ${redoS.length?'':'disabled'}>앞으로 되돌리기 ▶</button>
+  <select id="hF" style="width:auto;flex:1;margin:0"><option value="all">전체</option><option value="tx">거래</option><option value="con">계약</option><option value="acc">통장</option></select></div>${(()=>{const p=undoPeek();return '<div style="font-size:13px;line-height:1.5;margin-top:6px"><div style="color:#9a3412">◀ 누르면 되돌아감: '+esc(p.b||'없음')+'</div><div style="color:#166534">앞으로 ▶ 누르면 다시 살아남: '+esc(p.f||'없음')+'</div></div>'})()}</div>
+  <div class="hint" style="line-height:1.6;margin:8px 0">넣기·고치기·지우기를 할 때마다 여기에 남습니다 (최근 ${HMAX}번, 함께 쓰는 기기 것도 들어옵니다). [◀ 뒤로 되돌리기]는 이 기기에서 마지막으로 고친 것을 되돌리고, [앞으로 되돌리기 ▶]는 뒤로 되돌린 것을 다시 살립니다. 누르기 전에 무엇을 언제(연월일 시분초) 고친 것인지 보여 줍니다. 기록마다 [자세히]로 전→후를 보고 [↶ 이것 되돌리기]로 그때 고친 것만 되돌릴 수 있습니다.</div>`;
   if(!L.length)h+='<div class="hint" style="padding:20px 0;text-align:center">아직 고친 기록이 없습니다.</div>';
   L.slice(0,histN).forEach((g,i)=>{if(i&&i%15===0)h+=`<div style="text-align:right;margin:4px 0">${cl}</div>`;
     const tg=HTAG[g.tag]||'',done=g.rvBy?`<span style="color:#888;font-size:13px">되돌림 됨 ${g.rvAt?fullT(g.rvAt):''}</span>`:(g.big?'<span style="color:#888;font-size:13px">많이 바뀜 · 여기서 되돌리기 없음</span>':`<button type="button" class="btn gray hV" data-id="${esc(g.id)}" style="width:auto;padding:5px 10px;margin:0;font-size:13px">↶ 이것 되돌리기</button>`);
     h+=`<div class="hg" style="border:1px solid #ddd;border-radius:8px;padding:8px 10px;margin:6px 0;${g.rvBy?'opacity:.6':''}"><div style="font-size:12px;color:#666">${esc(fullT(g.at))} · ${esc(g.dn||'')}${tg?' · <b>'+tg+'</b>':''}</div>
-    <div style="font-size:15px;margin:3px 0">${esc(g.w||'')}</div><div style="display:flex;gap:6px;align-items:center;justify-content:flex-end"><button type="button" class="btn gray hD" style="width:auto;padding:5px 10px;margin:0;font-size:13px">자세히</button>${done}</div>
+    <div style="font-size:15px;margin:3px 0">${esc(g.w||'')}</div>${g.ot?'<div style="font-size:12px;color:#555">'+(g.ow?'「'+esc(g.ow)+'」 · ':'')+'처음 고친 시각 '+esc(fullT(g.ot))+(g.rt?' · 뒤로 되돌린 시각 '+esc(fullT(g.rt)):'')+'</div>':''}<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end"><button type="button" class="btn gray hD" style="width:auto;padding:5px 10px;margin:0;font-size:13px">자세히</button>${done}</div>
     <div class="hDet" style="display:none;font-size:13px;line-height:1.6;margin-top:6px;border-top:1px dashed #ccc;padding-top:6px">${(g.it||[]).map(x=>'<div style="margin-bottom:4px"><b>'+esc(x.n||itName(x))+'</b>'+(x.b!==undefined||x.a!==undefined?hDiff(x).map(t=>'<br>&nbsp;· '+esc(t)).join(''):'')+'</div>').join('')}${g.big&&g.cnt>HBIG?'<div>… 모두 '+g.cnt+'건</div>':''}</div></div>`});
   if(L.length>histN)h+=`<button type="button" class="btn gray" id="hM" style="margin-top:6px">더 보기 (${L.length-histN}개 더)</button>`;
   h+=`<div style="text-align:right;margin-top:10px">${cl}</div>`;
@@ -376,7 +376,7 @@ function sameL(a,b){return JSON.stringify(snapOf(a))===JSON.stringify(snapOf(b))
 function fpOf(s){const m=snapOf(s),ks=Object.keys(m).sort(),t=ks.map(k=>k+'='+m[k]).join('\n');let h=0x811c9dc5,g=5381;
   for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h=Math.imul(h^c,16777619);g=(Math.imul(g,33)+c)|0}return (h>>>0).toString(36)+(g>>>0).toString(36)+'.'+ks.length}
 function lastEdit(s){let m=0;COLS.forEach(k=>(s[k]||[]).forEach(r=>{if((r.u||0)>m)m=r.u}));for(const k in (s.del||{}))if(s.del[k]>m)m=s.del[k];return m>1e12?m:0}
-function fullT(ms){return new Date(+ms||Date.now()).toLocaleString('ko-KR')}
+function fullT(ms){const d=new Date(+ms||Date.now()),p=n=>String(n).padStart(2,'0'),h=d.getHours();return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate())+' '+(h<12?'오전':'오후')+' '+p(h%12||12)+'시 '+p(d.getMinutes())+'분 '+p(d.getSeconds())+'초'}/* Ver0.112: 되돌리기 알림·고친 기록 시각을 "2026.12.11 오전 09시 02분 55초"처럼 초까지 */
 function hms(ms){if(!ms)return '기록 없음';return fullT(ms)}
 if(ids(st)&&!LAN)try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}
 snap=snapOf(st);lastDel=st.del||{};lastHist=st.hist||[];
@@ -1880,7 +1880,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='111';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='114';$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
@@ -1918,7 +1918,10 @@ function pickL(s){return JSON.stringify({acc:s.acc,con:s.con,tx:s.tx})}
 try{const u=JSON.parse(localStorage.getItem(UKEY)||'{}');undoS=u.u||[];redoS=u.r||[]}catch(_){}
 function undoKeep(){try{localStorage.setItem(UKEY,JSON.stringify({u:undoS.slice(-30),r:redoS.slice(-30)}))}catch(_){}undoBtns()}
 function undoBase(){undoPrev=pickL(st)}
-function undoBtns(){const a=$('#undoB'),b=$('#redoB');if(a)a.disabled=!undoS.length;if(b)b.style.display=redoS.length?'':'none'}
+/* Ver0.113: 누르기 전에 무엇이 언제(초까지) 되돌아가는지 미리 보기. Ver0.114: [◀ 뒤로 되돌리기][앞으로 되돌리기 ▶] 두 단추를 나란히 */
+function undoPeek(){const u=undoS[undoS.length-1],r=redoS[redoS.length-1];
+  return {b:u?'「'+u.w+'」 · 고친 시각 '+fullT(u.t):'',f:r?'「'+r.w+'」 · 처음 고친 시각 '+fullT(r.ct||r.t)+' · 뒤로 되돌린 시각 '+fullT(r.t):''}}
+function undoBtns(){const a=$('#undoB'),b=$('#redoB'),p=undoPeek();if(a){a.disabled=!undoS.length;a.title=p.b?'누르면 되돌아감: '+p.b:'뒤로 되돌릴 것이 없습니다'}if(b){b.style.display='';b.disabled=!redoS.length;b.title=p.f?'누르면 다시 살아남: '+p.f:'앞으로 되돌릴 것이 없습니다 (뒤로 되돌린 것이 있을 때 씁니다)'}}
 function txName(t){return (t.date||'')+' '+(t.no||'')+' '+(t.what||'')+' '+won(t.amt)+'원'}
 function diffName(a,b){a=JSON.parse(a||'{}');b=JSON.parse(b||'{}');
   const nm={tx:['거래',txName],con:['계약',c=>c.no+' '+(c.name||'')],acc:['통장',x=>x.name||'']};
@@ -1931,12 +1934,16 @@ function undoRec(){const cur=pickL(st);if(!undoPrev){undoPrev=cur;return}if(cur=
   if(!undoFlag){undoS.push({d:undoPrev,w:diffName(undoPrev,cur),t:Date.now()});if(undoS.length>30)undoS.shift();redoS=[]}
   undoPrev=cur;undoKeep()}
 function applyL(d){const o=JSON.parse(d);st.acc=o.acc||[];st.con=o.con||[];st.tx=o.tx||[];undoFlag=true;try{save()}finally{undoFlag=false}close();render()}
-function doUndo(){if(!undoS.length){toast('되돌릴 것이 없습니다');return}const e=undoS.pop();
-  if(e.k==='cfg'){redoS.push({k:'cfg',c:JSON.stringify(syncCfg),w:e.w,t:Date.now()});undoKeep();applyCfg(e.c);toast('되돌렸습니다: '+e.w);return}
-  redoS.push({d:pickL(st),w:e.w,t:Date.now()});histNext={tag:'undo'};applyL(e.d);undoKeep();toast('되돌렸습니다: '+e.w)}
-function doRedo(){if(!redoS.length){toast('다시 할 것이 없습니다');return}const e=redoS.pop();
-  if(e.k==='cfg'){undoS.push({k:'cfg',c:JSON.stringify(syncCfg),w:e.w,t:Date.now()});undoKeep();applyCfg(e.c);toast('다시 했습니다: '+e.w);return}
-  undoS.push({d:pickL(st),w:e.w,t:Date.now()});histNext={tag:'redo'};applyL(e.d);undoKeep();toast('다시 했습니다: '+e.w)}
+function doUndo(ask){if(!undoS.length){toast('뒤로 되돌릴 것이 없습니다');return}const u=undoS[undoS.length-1];
+  if(ask!==false&&!confirm('◀ 뒤로 되돌릴까요? 아래 고침이 되돌아갑니다.\n\n고친 시각 '+fullT(u.t)+'\n「'+u.w+'」\n\n되돌린 것도 고친 기록에 초까지 남고, [앞으로 되돌리기 ▶]로 다시 살릴 수 있습니다.'))return;
+  const e=undoS.pop(),now=Date.now(),ct=e.t||now,say='◀ 뒤로 되돌렸습니다: '+e.w+' · 그 기록을 고친 시각 '+fullT(ct)+' · 되돌린 시각 '+fullT(now);
+  if(e.k==='cfg'){redoS.push({k:'cfg',c:JSON.stringify(syncCfg),w:e.w,t:now,ct});undoKeep();applyCfg(e.c);toast(say,12000);return}
+  redoS.push({d:pickL(st),w:e.w,t:now,ct});histNext={tag:'undo',ot:ct,ow:e.w};applyL(e.d);undoKeep();toast(say,12000)}
+function doRedo(ask){if(!redoS.length){toast('앞으로 되돌릴 것이 없습니다');return}const r=redoS[redoS.length-1];
+  if(ask!==false&&!confirm('앞으로 되돌릴까요? ▶ 아래 것이 다시 살아납니다.\n\n「'+r.w+'」\n처음 고친 시각 '+fullT(r.ct||r.t)+'\n뒤로 되돌린 시각 '+fullT(r.t)))return;
+  const e=redoS.pop(),now=Date.now(),ct=e.ct||e.t,say='앞으로 되돌렸습니다 ▶ '+e.w+' · 처음 고친 시각 '+fullT(ct)+' · 뒤로 되돌린 시각 '+fullT(e.t);
+  if(e.k==='cfg'){undoS.push({k:'cfg',c:JSON.stringify(syncCfg),w:e.w,t:ct});undoKeep();applyCfg(e.c);toast(say,12000);return}
+  undoS.push({d:pickL(st),w:e.w,t:ct});histNext={tag:'redo',ot:ct,rt:e.t,ow:e.w};applyL(e.d);undoKeep();toast(say,12000)}
 $('#undoB').onclick=doUndo;$('#redoB').onclick=doRedo;$('#histB').onclick=()=>{histF='all';histN=60;histOpen()};
 document.addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const k=e.key.toLowerCase();if(k!=='z'&&k!=='y')return;
   const el=document.activeElement;if(el&&el.matches&&el.matches('input,textarea,select')&&!el.matches('[type=date],[type=month]'))return;
@@ -2402,7 +2409,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   };
 })();
 
-TIP5.init({"key": "fundbook", "tips": [["#histB", "고친 기록: 거래(빌려옴·갚음·이자냄 등)·계약·통장을 넣고 고치고 지운 것이 언제, 어느 기기에서, 무엇이 무엇으로 바뀌었는지 차례로 남습니다.\n[↶ 직전 취소]: 이 기기에서 마지막으로 고친 것을 되돌립니다.\n[↷ 다시]: 취소한 것을 다시 합니다.\n기록마다 [자세히]로 전→후를 보고, [↶ 이것 되돌리기]로 그때 고친 것만 되돌릴 수 있습니다. 함께 쓰는 기기에서 고친 기록도 들어옵니다."], ["#undoB", "마지막으로 고친 것(넣기·고치기·지우기)을 되돌립니다."], ["#redoB", "되돌린 것을 다시 합니다."], ["[data-t=sum]", "요약: 빌린 돈·빌려준 돈의 남은 원금, 이번 달 갚을 돈·이자, 통장별 잔액을 한눈에 봅니다."], ["[data-t=tx]", "거래: 빌려옴·갚음·이자 등 돈이 오간 내역을 날짜순으로 보고 넣고 고칩니다."], ["[data-t=con]", "계약: 누구에게 얼마를 몇 %로 언제까지 빌리고 빌려줬는지 계약별로 봅니다."], ["[data-t=acc]", "통장: 돈이 들어오고 나가는 통장 목록과 잔액입니다."], ["[data-t=more]", "보내기: 엑셀로 저장·불러오기, 다른 기기와 맞추기, 주소 나눠 주기, 백업이 있습니다."], ["#fab", "지금 보는 탭에 새 거래(또는 계약·통장)를 넣습니다."], ["#bX", "장부 전체를 엑셀 파일로 저장합니다. 회계사무소에 보내거나 보관할 때 씁니다."], ["#bI", "엑셀 파일을 골라 장부를 불러옵니다. 불러오기 전 장부는 [불러오기 전으로 되돌리기]로 되살릴 수 있습니다."], ["#bU", "엑셀을 불러오기 바로 전 장부로 되돌립니다."], ["#bE", "써 보기용 예시 자료를 넣습니다. 진짜 장부가 있으면 누르지 마세요."], ["#bD", "장부를 모두 지웁니다. 먼저 엑셀로 저장해 두세요. 지우기 전에 한 번 더 묻습니다."], ["#sNow", "같은 와이파이의 다른 기기(PC·모바일 폰)와 지금 바로 장부를 맞춥니다."], ["⟳ 업데이트", "지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 ① 새 판 받기 N% → ② 설치 N% 로 바꾸고, 없으면 \"최신판입니다\"라고 알려 드립니다.\n단추를 누르지 않아도 켤 때 저절로 확인해 묻지 않고 바꿉니다. 넣어 둔 기록은 그대로 남습니다."], ["⟳", "지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 ① 새 판 받기 N% → ② 설치 N% 로 바꾸고, 없으면 \"최신판입니다\"라고 알려 드립니다.\n단추를 누르지 않아도 켤 때 저절로 확인해 묻지 않고 바꿉니다. 넣어 둔 기록은 그대로 남습니다."], ["📌", "바탕화면(모바일 폰은 홈 화면) 바로가기를 만듭니다.\n누르면 \"설치하시겠습니까?\"를 묻고, 이어서 네 가지를 체크로 고릅니다:\n· 컴퓨터(모바일 폰) 켤 때 같이 시작\n· 시작 화면 고정\n· 작업 표시줄(홈 화면 아래 줄) 고정\n· 바탕화면(홈 화면) 바로가기\n이미 만들었으면 \"새 아이콘으로 바꾸시겠습니까?\"를 묻습니다."], ["바탕화면 바로가기", "바탕화면(모바일 폰은 홈 화면) 바로가기를 만듭니다.\n누르면 \"설치하시겠습니까?\"를 묻고, 이어서 네 가지를 체크로 고릅니다:\n· 컴퓨터(모바일 폰) 켤 때 같이 시작\n· 시작 화면 고정\n· 작업 표시줄(홈 화면 아래 줄) 고정\n· 바탕화면(홈 화면) 바로가기\n이미 만들었으면 \"새 아이콘으로 바꾸시겠습니까?\"를 묻습니다."], ["주소 나눠 주기", "이 프로그램 주소를 다른 사람에게 보냅니다: 주소 복사, 카카오톡, 플로우, 문자, QR, 다른 앱."], ["주소 복사", "이 프로그램 주소를 복사합니다. 카카오톡·문자·메일 어디든 붙여넣기(PC는 Ctrl+V, 모바일 폰은 길게 눌러 붙여넣기) 하면 됩니다."], ["카카오톡", "주소를 저절로 복사하고, 이미 로그인된 카카오톡을 엽니다. 보낼 대화방에서 붙여넣기만 하면 됩니다. 새로 로그인하지 않습니다."], ["플로우", "주소를 저절로 복사하고, 이미 로그인된 플로우를 엽니다. 보낼 곳에 붙여넣기만 하면 됩니다."], ["문자", "주소가 들어간 문자 보내기 화면을 엽니다. 받는 사람만 고르면 됩니다. PC에서는 \"휴대폰과 연결\" 앱으로 엽니다."], ["QR", "이 프로그램 주소를 QR 그림으로 크게 보여 줍니다. 다른 사람이 모바일 폰 카메라로 비추면 바로 열립니다."], ["다른 앱", "모바일 폰의 나눠 주기 창을 열어 메일·밴드 등 다른 앱으로 주소를 보냅니다."]]});
+TIP5.init({"key": "fundbook", "tips": [["#histB", "고친 기록: 거래(빌려옴·갚음·이자냄 등)·계약·통장을 넣고 고치고 지운 것이 언제, 어느 기기에서, 무엇이 무엇으로 바뀌었는지 차례로 남습니다.\n[◀ 뒤로 되돌리기]: 이 기기에서 마지막으로 고친 것을 되돌립니다.\n[앞으로 되돌리기 ▶]: 뒤로 되돌린 것을 다시 살립니다. 둘 다 누르기 전에 무엇을 언제(초까지) 고친 것인지 보여 줍니다.\n기록마다 [자세히]로 전→후를 보고, [↶ 이것 되돌리기]로 그때 고친 것만 되돌릴 수 있습니다. 함께 쓰는 기기에서 고친 기록도 들어옵니다."], ["#undoB", "[◀ 뒤로 되돌리기] 마지막으로 고친 것(넣기·고치기·지우기) 하나를 뒤로 되돌립니다. 누르기 전에 무엇을 언제(연월일 시분초) 고친 것인지 보여 주고, 되돌린 것도 고친 기록에 초까지 남습니다."], ["#redoB", "[앞으로 되돌리기 ▶] 뒤로 되돌린 것을 다시 살립니다. 누르기 전에 처음 고친 시각과 뒤로 되돌린 시각(연월일 시분초)을 보여 줍니다."], ["[data-t=sum]", "요약: 빌린 돈·빌려준 돈의 남은 원금, 이번 달 갚을 돈·이자, 통장별 잔액을 한눈에 봅니다."], ["[data-t=tx]", "거래: 빌려옴·갚음·이자 등 돈이 오간 내역을 날짜순으로 보고 넣고 고칩니다."], ["[data-t=con]", "계약: 누구에게 얼마를 몇 %로 언제까지 빌리고 빌려줬는지 계약별로 봅니다."], ["[data-t=acc]", "통장: 돈이 들어오고 나가는 통장 목록과 잔액입니다."], ["[data-t=more]", "보내기: 엑셀로 저장·불러오기, 다른 기기와 맞추기, 주소 나눠 주기, 백업이 있습니다."], ["#fab", "지금 보는 탭에 새 거래(또는 계약·통장)를 넣습니다."], ["#bX", "장부 전체를 엑셀 파일로 저장합니다. 회계사무소에 보내거나 보관할 때 씁니다."], ["#bI", "엑셀 파일을 골라 장부를 불러옵니다. 불러오기 전 장부는 [불러오기 전으로 되돌리기]로 되살릴 수 있습니다."], ["#bU", "엑셀을 불러오기 바로 전 장부로 되돌립니다."], ["#bE", "써 보기용 예시 자료를 넣습니다. 진짜 장부가 있으면 누르지 마세요."], ["#bD", "장부를 모두 지웁니다. 먼저 엑셀로 저장해 두세요. 지우기 전에 한 번 더 묻습니다."], ["#sNow", "같은 와이파이의 다른 기기(PC·모바일 폰)와 지금 바로 장부를 맞춥니다."], ["⟳ 업데이트", "지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 ① 새 판 받기 N% → ② 설치 N% 로 바꾸고, 없으면 \"최신판입니다\"라고 알려 드립니다.\n단추를 누르지 않아도 켤 때 저절로 확인해 묻지 않고 바꿉니다. 넣어 둔 기록은 그대로 남습니다."], ["⟳", "지금 바로 새 판이 있는지 확인합니다. 새 판이 있으면 ① 새 판 받기 N% → ② 설치 N% 로 바꾸고, 없으면 \"최신판입니다\"라고 알려 드립니다.\n단추를 누르지 않아도 켤 때 저절로 확인해 묻지 않고 바꿉니다. 넣어 둔 기록은 그대로 남습니다."], ["📌", "바탕화면(모바일 폰은 홈 화면) 바로가기를 만듭니다.\n누르면 \"설치하시겠습니까?\"를 묻고, 이어서 네 가지를 체크로 고릅니다:\n· 컴퓨터(모바일 폰) 켤 때 같이 시작\n· 시작 화면 고정\n· 작업 표시줄(홈 화면 아래 줄) 고정\n· 바탕화면(홈 화면) 바로가기\n이미 만들었으면 \"새 아이콘으로 바꾸시겠습니까?\"를 묻습니다."], ["바탕화면 바로가기", "바탕화면(모바일 폰은 홈 화면) 바로가기를 만듭니다.\n누르면 \"설치하시겠습니까?\"를 묻고, 이어서 네 가지를 체크로 고릅니다:\n· 컴퓨터(모바일 폰) 켤 때 같이 시작\n· 시작 화면 고정\n· 작업 표시줄(홈 화면 아래 줄) 고정\n· 바탕화면(홈 화면) 바로가기\n이미 만들었으면 \"새 아이콘으로 바꾸시겠습니까?\"를 묻습니다."], ["주소 나눠 주기", "이 프로그램 주소를 다른 사람에게 보냅니다: 주소 복사, 카카오톡, 플로우, 문자, QR, 다른 앱."], ["주소 복사", "이 프로그램 주소를 복사합니다. 카카오톡·문자·메일 어디든 붙여넣기(PC는 Ctrl+V, 모바일 폰은 길게 눌러 붙여넣기) 하면 됩니다."], ["카카오톡", "주소를 저절로 복사하고, 이미 로그인된 카카오톡을 엽니다. 보낼 대화방에서 붙여넣기만 하면 됩니다. 새로 로그인하지 않습니다."], ["플로우", "주소를 저절로 복사하고, 이미 로그인된 플로우를 엽니다. 보낼 곳에 붙여넣기만 하면 됩니다."], ["문자", "주소가 들어간 문자 보내기 화면을 엽니다. 받는 사람만 고르면 됩니다. PC에서는 \"휴대폰과 연결\" 앱으로 엽니다."], ["QR", "이 프로그램 주소를 QR 그림으로 크게 보여 줍니다. 다른 사람이 모바일 폰 카메라로 비추면 바로 열립니다."], ["다른 앱", "모바일 폰의 나눠 주기 창을 열어 메일·밴드 등 다른 앱으로 주소를 보냅니다."]]});
 </script>
 <!--TIP5-END-->
 <style id="zoomCss">
