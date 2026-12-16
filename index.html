@@ -68,5 +68,5 @@ document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{const h=b.datase
  else if(h==='sms')location.href='sms:?&body='+encodeURIComponent(T);
  else if(navigator.share)navigator.share({title:'새로고침 자금장부',text:T}).catch(()=>{});
  else{if(h==='kakao')location.href='kakaotalk://';toast('주소를 복사했습니다. 보낼 곳에 붙여넣어 주세요')}});
-fetch('update/ver.json?'+Date.now()).then(r=>r.json()).then(j=>{$('v').textContent='최신 판 Ver0.'+(+j.v)+' · '+(j.at||'')}).catch(()=>{});
+fetch('update/ver.json?'+Date.now()).then(r=>r.json()).then(j=>{$('v').textContent='최신 판 Ver 0.'+(+j.v)+' · '+(j.at||'')}).catch(()=>{});
 </script></body></html>
