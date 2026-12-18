@@ -22,7 +22,7 @@ window.addEventListener('change',function(ev){var e=ev.target;if(ok(e)&&fix(e))t
 window.addEventListener('blur',function(ev){var e=ev.target;if(ok(e)&&fix(e))tell(e)},true);
 })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver 0.125</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver 0.126</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver\s*(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -76,6 +76,8 @@ const ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 A.hash=async(pw,s)=>{const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
   return b64(await crypto.subtle.deriveBits({name:'PBKDF2',salt:ub(s),iterations:150000,hash:'SHA-256'},k,256))};
+/* Ver 0.126 (2026-12-18 대표님): 비밀번호는 8자 이상, 글자와 숫자를 섞어서 */
+A.strong=pw=>{const v=typeof PWS!=='undefined'?PWS.lat(pw):String(pw||'');return v.length>=8&&/[A-Za-z가-힣]/.test(v)&&/[0-9]/.test(v)};A.STRONG='8자 이상, 글자와 숫자를 섞어서';
 A.cfg=()=>{try{const c=A.o.get();return c&&c.h&&c.s?c:null}catch(e){return null}};
 A.trustG=()=>lg('trust',null);
 A.trustS=(h,days)=>{if(!days){ls('trust',null);return}ls('trust',{h,until:days<0?0:Date.now()+days*86400000,days})};
@@ -158,7 +160,7 @@ A.open=async function(){const c=A.cfg();if(c&&!(await A.need('관리자 비밀�
    (A.o.shared?'<br>이 비밀번호는 이 프로그램을 쓰는 <b>모든 기기에 함께</b> 걸립니다. 직원은 평소 일(찾기·기록)은 그대로 하고, '+A.W+' 관리자 기능만 막힙니다.':'')+
    '<br>사람이 할 수 없는 빠르기(1초에 수십 번, 1분에 수백 번)로 시도하면 기계 접근으로 보고 그 기기를 60분 동안 막습니다.<br><b style="color:#c0392b">비밀번호를 잊으면 관리자 기능을 쓸 수 없습니다. 종이에 적어 안전한 곳에 두십시오.</b></div>'+
    '<div style="margin:8px 0">지금: <b>'+(c?'켜짐 ('+c.n+'번 틀리면 '+c.m+'분 막힘)':'꺼짐 (아직 정하지 않음)')+'</b></div>'+
-   '<label>'+(c?'새 비밀번호 (횟수·시간만 바꾸려면 비워 두기)':'새 비밀번호 (4자 이상)')+'<input id="alkN1" type="password" autocomplete="new-password"></label>'+
+   '<label>'+(c?'새 비밀번호 (횟수·시간만 바꾸려면 비워 두기)':'새 비밀번호 (8자 이상, 글자와 숫자를 섞어서)')+'<input id="alkN1" type="password" autocomplete="new-password"></label>'+
    '<label>새 비밀번호 한 번 더<input id="alkN2" type="password" autocomplete="new-password"></label><label style="font-size:14px"><input type="checkbox" id="alkSee2"> 비밀번호 보기</label>'+
    '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><label style="margin:0">틀린 횟수 <select id="alkN">'+opt(1,10,n,'번')+'</select></label><span>틀리면</span><label style="margin:0">잠금 시간 <select id="alkM">'+opt(1,10,m,'분')+'</select></label><span>동안 들어올 수 없음</span></div>'+
    (c?'<div class="alk-warn"><b>👆 이 기기에서 지문으로 열기</b>: 지금 <b>'+(A.bioOn()?'켜짐':'꺼짐')+'</b><br>켜 두면 이 기기에서는 비밀번호 두 번 대신 지문(또는 얼굴·Windows Hello)으로 열립니다. 지문은 기기 안에만 있고 이 프로그램으로 오지 않습니다. 비밀번호를 바꾸면 다시 켜야 합니다.<div class="alk-row">'+(A.bioOn()?'<button class="alk-b g" id="alkBioOff">지문으로 열기 끄기</button>':'<button class="alk-b b" id="alkBioOn">👆 지문으로 열기 켜기</button>')+'</div></div>':'')+
@@ -170,7 +172,7 @@ A.open=async function(){const c=A.cfg();if(c&&!(await A.need('관리자 비밀�
   if(q('#alkForget'))q('#alkForget').onclick=()=>{A.trustS(null,0);A.lock();toast('이 기기 기억을 지웠습니다. 다음부터 관리자 기능에 비밀번호를 다시 묻습니다',8000);w.remove()};
   if(q('#alkBioOff'))q('#alkBioOff').onclick=()=>{A.bioS(null);toast('이 기기에서 지문으로 열기를 껐습니다',7000);w.remove();A.open()};
   q('#alkSave').onclick=async()=>{const p1=q('#alkN1').value,p2=q('#alkN2').value,N=+q('#alkN').value,M=+q('#alkM').value;
-    if(!c&&p1.length<4){toast('새 비밀번호를 4자 이상 넣어 주세요',6000);return}if(p1&&p1.length<4){toast('새 비밀번호는 4자 이상입니다',6000);return}
+    if(!c&&!p1){toast('새 비밀번호를 넣어 주세요 ('+A.STRONG+')',6000);return}if(p1&&!A.strong(p1)){toast('새 비밀번호는 '+A.STRONG+' 넣어 주세요',7000);return}
     if(p1!==p2){toast('새 비밀번호 두 칸이 서로 다릅니다',6000);return}
     q('#alkN1').value=q('#alkN2').value='';const x=Object.assign({},c||{});if(p1){x.s=b64(rnd(16));x.h=await A.hash(typeof PWS!=='undefined'?PWS.lat(p1):p1,x.s)}x.n=N;x.m=M;x.at=new Date().toISOString();
     try{await A.o.put(x)}catch(e){toast('저장하지 못했습니다: '+(e&&e.message||e),9000);return}
@@ -195,7 +197,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.33',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.34',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -557,7 +559,7 @@ async function jPwGo(){const p=$('#jPw'),m=t=>{const x=$('#jMsg');if(x)x.textCon
   if(!c){jBar(100,err?'⚠ 인터넷에 연결되지 않았습니다':'⚠ 이 비밀번호로 함께 쓰는 장부를 찾지 못했습니다',true);
     if(!err&&AL&&AL.failG){const f=AL.failG();f.n=(f.n||0)+1;if(f.n>=5){f.n=0;f.until=Date.now()+10*60000}AL.failS(f)}
     m(err?'인터넷에 연결되지 않았습니다. 연결되면 다시 눌러 주세요':'이 비밀번호로 함께 쓰는 장부를 찾지 못했습니다. 비밀번호를 확인해 주세요. (쓰던 기기가 Ver 0.125 이상으로 바뀐 뒤 그 기기에서 비밀번호로 한 번 열어야 찾을 수 있습니다)');return}
-  if(AL&&AL.failS)AL.failS({});jBar(30,'① 장부 찾음 ✔ → ② 받는 중');await fjJoin(c,a)}
+  if(AL&&AL.failS)AL.failS({});jBar(30,'① 장부 찾음 ✔ → ② 받는 중');await fjJoin(c,a);setTimeout(()=>{try{window.fbOpenLock&&fbOpenLock.offerBio&&fbOpenLock.offerBio()}catch(e){}},1500)}
 function jBar(p,t,bad){let b=document.getElementById('jBar');if(!b){b=document.createElement('div');b.id='jBar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:2147483000;background:#123456;color:#fff;font-size:16px;padding:10px 14px;box-shadow:0 2px 10px rgba(0,0,0,.4)';document.body.appendChild(b)}
   b.innerHTML='<div>'+esc(t)+' <b>'+p+'%</b></div><div style="height:8px;background:#ffffff40;border-radius:4px;margin-top:6px"><div style="height:8px;width:'+p+'%;background:'+(bad?'#e57373':'#81c784')+';border-radius:4px"></div></div>';clearTimeout(b._t);if(p>=100)b._t=setTimeout(()=>b.remove(),bad?12000:6000)}
 async function joinClip(){let t='';try{if(A&&A.pasteText)t=String(A.pasteText()||'')}catch(e){}if(!t&&!(A&&A.pasteText)){try{if(navigator.clipboard&&navigator.clipboard.readText)t=await navigator.clipboard.readText()}catch(e){}}return String(t||'')}
@@ -969,6 +971,8 @@ function boxOf(s){const a=admBox(admL());return {acc:s.acc,con:s.con,tx:s.tx,del
 function admTake(ra,by){if(!ra||!ra.h||!ra.s)return;const la=admL(),join=!!cloud.admJoin;if(join){delete cloud.admJoin;saveCloud()}
   if(admTag(admBox(la))===admTag(ra))return;if(la&&!join&&String(ra.at||'')<=String(la.at||''))return;
   const nw=Object.assign({},ra,{open:1});try{localStorage.setItem('fb1_adm',JSON.stringify(nw))}catch(e){return}
+  /* Ver 0.126: 이 기기에 지문(Windows Hello)을 켜 두었으면 비밀번호가 바뀌어도 지문으로 계속 열리게 새 비밀번호에 다시 묶음 */
+  try{const AL=window.ADMLOCK,b=AL&&AL.bioG();if(la&&b&&b.h===la.h)AL.bioS(Object.assign({},b,{h:nw.h}))}catch(e){}
   try{window.fbOpenLock&&fbOpenLock.adopt&&fbOpenLock.adopt(la,nw)}catch(e){}
   if(la&&la.h!==nw.h)setTimeout(()=>toast('🔒 자금장부 비밀번호가 '+(by||'다른 기기')+'에서 정한 비밀번호로 맞춰졌습니다. 이제 PC·모바일 폰 모두 같은 비밀번호로 엽니다',12000),600)}
 function cloudTouch(){if(!cloud.on||LAN)return;clearTimeout(cloudT);cloudT=setTimeout(()=>cloudSync(),1000)}
@@ -1234,11 +1238,16 @@ async function fjKey(pw,id){const b=await crypto.subtle.importKey('raw',new Text
   return crypto.subtle.deriveKey({name:'PBKDF2',salt:new TextEncoder().encode('fb-join-salt|'+id),iterations:250000,hash:'SHA-256'},b,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
 const fjURL=id=>(window.FB_FS||('https://firestore.googleapis.com/v1/projects/'+FBJ.p+'/databases/(default)/documents/'+FBJ.c))+'/'+id+'?key='+FBJ.k;
 const fjEmpty=()=>!LAN&&!(cloud.on&&cloud.key)&&!st.con.length&&!st.tx.length;
-async function fjPub(pw){try{if(LAN||!cloud.on||!cloud.key||!cloud.tok||!pw)return;const L=window.ADMLOCK&&ADMLOCK.cfg();if(!L||!(await PWS.eq(ADMLOCK.hash,pw,L)))return;
+async function fjPub(pw){try{if(LAN||!cloud.on||!cloud.key||!cloud.tok||!pw)return;if(window.ADMLOCK&&ADMLOCK.strong&&!ADMLOCK.strong(pw)){weakNudge();return} /* Ver 0.126: 짧은 비밀번호는 바깥 칸에 두지 않음 */const L=window.ADMLOCK&&ADMLOCK.cfg();if(!L||!(await PWS.eq(ADMLOCK.hash,pw,L)))return;
   const id=await fjId(pw),sig=id+'|'+cloud.key.slice(0,8)+'|'+cloud.tok.slice(-6)+'|'+cloud.repo+'|'+L.h.slice(0,10)+'|'+L.n+'|'+L.m;if(localStorage.getItem('fb1_jpub')===sig)return;
   const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await fjKey(pw,id),new TextEncoder().encode(JSON.stringify({repo:cloud.repo,tok:cloud.tok,key:cloud.key,t:cloud.t||0,by:devName(),adm:{s:L.s,h:L.h,n:L.n||5,m:L.m||10,at:L.at||''}}))));
   const r=await fetch(fjURL(id),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{fb:{stringValue:'자금장부 잠긴 초대'},ct:{stringValue:b64e(iv)+'.'+b64e(ct)},at:{integerValue:String(Date.now())}}})});
   if(r.ok){const old=localStorage.getItem('fb1_jdoc');if(old&&old!==id)fetch(fjURL(old),{method:'DELETE'}).catch(()=>{});localStorage.setItem('fb1_jdoc',id);localStorage.setItem('fb1_jpub',sig)}}catch(e){}}
+/* Ver 0.126: 지금 비밀번호가 짧으면 (예전에 4자로 정한 것) 바꾸라고 한 번 크게 알림 */
+function weakNudge(){if(document.getElementById('weakBox'))return;try{if(+sessionStorage.getItem('fb1_weakAsk')>Date.now()-30*60000)return;sessionStorage.setItem('fb1_weakAsk',Date.now())}catch(e){}
+  const d=document.createElement('div');d.id='weakBox';d.style.cssText='position:fixed;left:8px;right:8px;bottom:12px;z-index:2147483000;background:#fff4e0;border:3px solid #e08a00;border-radius:12px;padding:12px;font-size:16px;line-height:1.6;box-shadow:0 4px 18px rgba(0,0,0,.3)';
+  d.innerHTML='<b>🔐 비밀번호를 8자 이상으로 바꿔 주세요</b><br>지금 비밀번호가 짧습니다. 그냥 주소와 비밀번호만으로 여는 방법(다른 PC·모바일 폰)은 <b>'+ADMLOCK.STRONG+'</b> 비밀번호일 때만 켜집니다. 바꾸면 다른 기기도 몇 초 안에 같은 비밀번호로 바뀝니다.<div style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="weakGo" style="flex:2">🔐 비밀번호 바꾸기</button><button class="btn gray" id="weakX" style="flex:1">닫기</button></div>';
+  document.body.appendChild(d);d.querySelector('#weakX').onclick=()=>d.remove();d.querySelector('#weakGo').onclick=()=>{d.remove();ADMLOCK.open()}}
 async function fjGet(pw){const id=await fjId(pw);let r;try{r=await fetch(fjURL(id),{cache:'no-store'})}catch(e){throw new Error('net')}if(r.status===404)return null;if(!r.ok)throw new Error('net');
   const j=await r.json(),v=j.fields&&j.fields.ct&&j.fields.ct.stringValue;if(!v)return null;const [a,b]=v.split('.');
   try{const c=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(a)},await fjKey(pw,id),b64d(b))));return c&&c.key&&c.tok&&c.repo?c:null}catch(e){return null}}
@@ -1538,11 +1547,11 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
       clearInterval(tm);done(x);j2End();delete c._h;delete c._s;await invApply(c,'');setTimeout(()=>fjPub(a),3000);offer()};
     sb.onclick=go;q('#olN1').onkeydown=ev=>{if(ev.key==='Enter')go()}}
   function setup(){if(J2)return setup2();const q=cover('<h3>🔒 자금장부 잠금 비밀번호 정하기</h3><div class="alk-note">자금장부는 회사 돈 기록이라 <b>켤 때마다 비밀번호</b>'+(isApp?'(또는 지문)':'')+'로 엽니다. 이 기기에서 쓸 비밀번호를 정해 주세요. 관리자 기능(⚠ 단추)도 같은 비밀번호입니다.<br><b style="color:#c0392b">잊으면 장부를 열 수 없습니다. 종이에 적어 안전한 곳에 두십시오.</b></div>'+
-      '<label>새 비밀번호 (4자 이상, 한 번만 넣으면 됩니다)<input id="olN1" type="password" autocomplete="new-password"></label>'+
+      '<label>비밀번호 (8자 이상, 글자와 숫자를 섞어서, 한 번만 넣으면 됩니다)<div style="font-size:13px;color:#2e7d32;font-weight:400">다른 기기에서 이미 쓰는 자금장부가 있으면 그 비밀번호를 넣으세요. 그 장부가 바로 열립니다.</div><input id="olN1" type="password" autocomplete="new-password"></label>'+
       '<label style="font-size:14px"><input type="checkbox" id="olSee"> 비밀번호 보기</label><div class="alk-msg" id="olMsg"></div><div class="alk-row"><button class="alk-b" id="olSave">💾 정하고 열기</button></div>');
     try{if(!document.getElementById('alk-css')){const s=document.createElement('style');s.id='alk-css-ol';s.textContent='.alk-bg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}.alk-box{background:#fff;color:#222;border-radius:14px;padding:18px;width:92%;box-sizing:border-box;font-size:16px;line-height:1.6}.alk-box input[type=password],.alk-box input[type=text]{font-size:18px;width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:8px}.alk-b{font-size:17px;padding:10px 14px;border:0;border-radius:9px;background:#2e7d32;color:#fff;flex:1}.alk-b.b{background:#2b5fa8}.alk-row{display:flex;gap:8px;margin-top:10px}.alk-note{font-size:14px;color:#555}.alk-msg{min-height:24px;color:#c0392b;font-weight:700;margin-top:6px}';document.head.appendChild(s)}}catch(x){}
     q('#olSee').onchange=ev=>{q('#olN1').type=ev.target.checked?'text':'password'};setTimeout(()=>{if(box)q('#olN1').focus()},80);
-    const go=async()=>{const a=q('#olN1').value,m=q('#olMsg');if(a.length<4){m.textContent='4자 이상 넣어 주세요';return}
+    const go=async()=>{const a=q('#olN1').value,m=q('#olMsg');if(!AL.strong(a)){m.textContent='비밀번호는 '+AL.STRONG+' 넣어 주세요 (예: 숫자만 1234는 안 됨)';return}
       PWS.clear(box);
       /* Ver 0.125: 처음 켠 기기 — 넣은 비밀번호로 함께 쓰는 장부가 있으면 새로 정하지 않고 그 장부를 연다 */
       if(typeof fjEmpty==='function'&&fjEmpty()){m.textContent='같은 비밀번호로 쓰는 장부가 있는지 찾는 중…';let jc=null;try{jc=await fjGet(a)}catch(e){}m.textContent='';
@@ -1565,10 +1574,10 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
     const ok=()=>{AL.failS({});clearInterval(tm);done(c);offer()};
     const go=async()=>{if(AL.lockLeft()>0)return;if(AL.rate('pw',5,30)>0){tick();return}const a=p.value;if(!a){m.textContent='비밀번호를 넣어 주세요';return}
       PWS.clear(box);gb.disabled=true;gb.textContent='확인 중…';const okq=await PWS.eq(AL.hash,a,c);gb.textContent='🔓 열기';gb.disabled=false;
-      if(okq){ok();tryJ2(a);setTimeout(()=>{try{fjPub(a)}catch(e){}},2500);return}
+      if(okq){ok();tryJ2(a);setTimeout(()=>{try{fjPub(a)}catch(e){}},2500);if(AL.strong&&!AL.strong(a))setTimeout(()=>{try{weakNudge()}catch(e){}},3500);return}
       /* Ver 0.125: 이 기기 비밀번호와 다르지만 빈 장부면, 함께 쓰는 장부의 비밀번호인지 찾아 본다 */
       if(typeof fjEmpty==='function'&&fjEmpty()){gb.disabled=true;gb.textContent='함께 쓰는 장부 찾는 중…';let jc=null;try{jc=await fjGet(a)}catch(e){}gb.textContent='🔓 열기';gb.disabled=false;
-        if(jc){AL.failS({});clearInterval(tm);done(AL.cfg()||c);await fjJoin(jc,a);return}}
+        if(jc){AL.failS({});clearInterval(tm);done(AL.cfg()||c);await fjJoin(jc,a);setTimeout(offer,1500);return}}
       bad()};
     const bad=()=>{const f=AL.failG();f.n=(f.n||0)+1;p.value='';
       if(f.n>=c.n){f.n=0;f.until=Date.now()+c.m*60000;AL.failS(f);tick()}else{AL.failS(f);m.textContent='비밀번호가 맞지 않습니다 ('+f.n+'/'+c.n+'번 틀림, '+c.n+'번 틀리면 '+c.m+'분 동안 막힘)';p.focus()}};
@@ -1593,7 +1602,7 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
     const bb=q('#olBio');if(bb){const fb=async()=>{if(AL.lockLeft()>0)return;bb.disabled=true;const r=await AL.bioAsk(false);bb.disabled=false;if(r.ok){ok();if(J2){const v=J2;j2End();setTimeout(()=>inviteIn2(v),300)}return}if(r.m&&r.m!=='cancel')m.textContent='지문으로 열지 못했습니다 (비밀번호로 열어 주세요)'};bb.onclick=fb;setTimeout(fb,350)}
     else setTimeout(()=>{if(box&&!p.disabled)p.focus()},80)}
   try{localStorage.removeItem('alk_fb_trust')}catch(e){}
-  window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{try{window.fbUpdPassClear&&window.fbUpdPassClear()}catch(e){}setUn(null);ask()},isLocked:()=>!!box,unlockAs:h=>{setUn(h)},
+  window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{try{window.fbUpdPassClear&&window.fbUpdPassClear()}catch(e){}setUn(null);ask()},isLocked:()=>!!box,unlockAs:h=>{setUn(h)},offerBio:()=>offer(),
     adopt:(o,n)=>{if(o&&unH===o.h)setUn(n.h);if(box&&!document.getElementById('olN1'))ask()}}; /* Ver0.118: 다른 기기에서 바꾼 비밀번호를 받아도 지금 열린 화면은 그대로, 잠금 화면이면 새 설정으로 다시 그림 */
   /* Ver0.108 (대표님 지시: 업데이트는 비밀번호 다시 묻기에서 빼기): 비밀번호로 열어 둔 상태에서 [⟳ 업데이트]·저절로 업데이트가 시작되면 통행증을 남긴다.
      2026-12-11 대표님 지시 (모든 프로그램): 로그인한 뒤에는 업데이트를 한 번 누르든 연달아 누르든 비밀번호를 다시 묻지 않음. 처음 켤 때만 물음.
@@ -2027,7 +2036,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='125'; /* Ver 0.125 (2026-12-18 대표님): 그냥 주소를 열고 비밀번호만 넣으면 함께 쓰는 장부가 바로 열림 (fundbookJoin) */ /* Ver 0.124 (2026-12-18 대표님): 갚음 등 새 거래에 그 계약에서 지난번 쓴 통장을 먼저 골라 둠 */ /* Ver 0.123 (2026-12-18 대표님): 갚음 금액을 남은 돈 전액으로 미리 채우던 것 → 0원으로 둠 */ /* Ver 0.122 (2026-12-17 대표님): 앱 맨 위 제목 줄이 Ver0.118, 창 제목이 Ver0.119로 남아 있던 것 고침. 이제 build.sh가 FNUM으로 제목·앱 이름을 저절로 맞춤 */ /* Ver 0.121 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.121'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver0.120 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='126'; /* Ver 0.126 (2026-12-18 대표님): 비밀번호 8자 이상(글자+숫자), 모바일 폰은 비밀번호로 들어온 뒤 지문으로도 열기 */ /* Ver 0.125 (2026-12-18 대표님): 그냥 주소를 열고 비밀번호만 넣으면 함께 쓰는 장부가 바로 열림 (fundbookJoin) */ /* Ver 0.124 (2026-12-18 대표님): 갚음 등 새 거래에 그 계약에서 지난번 쓴 통장을 먼저 골라 둠 */ /* Ver 0.123 (2026-12-18 대표님): 갚음 금액을 남은 돈 전액으로 미리 채우던 것 → 0원으로 둠 */ /* Ver 0.122 (2026-12-17 대표님): 앱 맨 위 제목 줄이 Ver0.118, 창 제목이 Ver0.119로 남아 있던 것 고침. 이제 build.sh가 FNUM으로 제목·앱 이름을 저절로 맞춤 */ /* Ver 0.121 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.121'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver0.120 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
