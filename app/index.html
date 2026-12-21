@@ -22,7 +22,7 @@ window.addEventListener('change',function(ev){var e=ev.target;if(ok(e)&&fix(e))t
 window.addEventListener('blur',function(ev){var e=ev.target;if(ok(e)&&fix(e))tell(e)},true);
 })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver 0.126</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver 0.127</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver\s*(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -102,7 +102,9 @@ A.botCheck=function(){if(A.botLeft()>0)botScreen()};
 /* 지문 */
 function br(){return root.AdmBio&&root.AdmBio.bioAsk?root.AdmBio:null}
 A.bioG=()=>lg('bio',null);A.bioS=v=>ls('bio',v);
-A.bioOn=()=>{const c=A.cfg(),b=A.bioG();return !!(c&&b&&b.h===c.h)};
+/* Ver 0.127 대표님 지시 (모든 프로그램): 지문은 업데이트·비밀번호 바뀜과 상관없이 그대로. 한 번 켠 지문은 끄지 않는 한 언제나 지문으로 열림 */
+A.bioOn=()=>{const c=A.cfg(),b=A.bioG();return !!(c&&b&&!b.off)};
+A.bioFix=()=>{try{const c=A.cfg(),b=A.bioG();if(c&&b&&!b.off&&b.h!==c.h){b.h=c.h;b.re=new Date().toISOString();A.bioS(b)}}catch(e){}};
 A.bioCan=async()=>{try{const b=br();if(b)return b.bioCan()===0;if(root.AdmBioNone)return false;
   return !!(root.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(e){return false}};
 A.bioAsk=function(enroll){return new Promise(async res=>{const b=br(),nm=A.o.name+' 관리자 확인';
@@ -197,7 +199,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.34',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.35',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -1524,7 +1526,7 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
   function cover(html){if(!box){box=document.createElement('div');box.id='openLock';box.className='alk-bg full';box.style.cssText='z-index:2147483100;background:#123456';document.body.appendChild(box)}
     if(!document.getElementById('alk-css')){try{AL.open&&0}catch(x){}}
     box.innerHTML='<div class="alk-box" style="max-width:420px">'+html+'</div>';return q=>box.querySelector(q)}
-  function done(c){setUn(c.h);if(box){box.remove();box=null}}
+  function done(c){setUn(c.h);try{AL.bioFix()}catch(e){}if(box){box.remove();box=null}try{liveW()}catch(e){}}
   /* Ver0.111: 주소 나눠 주기로 받은 주소(#j=FBINV2…, 앱은 fundbook://join)를 잠금 화면이 먼저 받아, 비밀번호 한 번으로 잠금과 장부 연결을 함께 한다 */
   let J2='';try{let pj='';const hh=location.hash.match(/[#&]j=([^&]+)/);if(hh){pj=decodeURIComponent(hh[1]);history.replaceState(null,'',location.pathname+location.search)}else if(A&&A.takeJoin){pj=String(A.takeJoin()||'')}
     if(pj){pj=invNorm(pj);window.__pendJ=pj;try{localStorage.setItem('fb1_pendinv',pj)}catch(e){}if(/^FBINV2\./.test(pj)){J2=pj;window.__j2lock=true}}}catch(e){}
@@ -1602,7 +1604,7 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
     const bb=q('#olBio');if(bb){const fb=async()=>{if(AL.lockLeft()>0)return;bb.disabled=true;const r=await AL.bioAsk(false);bb.disabled=false;if(r.ok){ok();if(J2){const v=J2;j2End();setTimeout(()=>inviteIn2(v),300)}return}if(r.m&&r.m!=='cancel')m.textContent='지문으로 열지 못했습니다 (비밀번호로 열어 주세요)'};bb.onclick=fb;setTimeout(fb,350)}
     else setTimeout(()=>{if(box&&!p.disabled)p.focus()},80)}
   try{localStorage.removeItem('alk_fb_trust')}catch(e){}
-  window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{try{window.fbUpdPassClear&&window.fbUpdPassClear()}catch(e){}setUn(null);ask()},isLocked:()=>!!box,unlockAs:h=>{setUn(h)},offerBio:()=>offer(),
+  window.fbOpenLock={check:()=>{if(!unlocked())ask()},lock:()=>{try{window.fbUpdPassClear&&window.fbUpdPassClear()}catch(e){}liveX();setUn(null);ask()},isLocked:()=>!!box,unlockAs:h=>{setUn(h)},offerBio:()=>offer(),
     adopt:(o,n)=>{if(o&&unH===o.h)setUn(n.h);if(box&&!document.getElementById('olN1'))ask()}}; /* Ver0.118: 다른 기기에서 바꾼 비밀번호를 받아도 지금 열린 화면은 그대로, 잠금 화면이면 새 설정으로 다시 그림 */
   /* Ver0.108 (대표님 지시: 업데이트는 비밀번호 다시 묻기에서 빼기): 비밀번호로 열어 둔 상태에서 [⟳ 업데이트]·저절로 업데이트가 시작되면 통행증을 남긴다.
      2026-12-11 대표님 지시 (모든 프로그램): 로그인한 뒤에는 업데이트를 한 번 누르든 연달아 누르든 비밀번호를 다시 묻지 않음. 처음 켤 때만 물음.
@@ -1614,11 +1616,22 @@ ADMLOCK.init({name:'자금장부',ns:'fb',one:true,toast:(t,ms)=>toast(t,ms),get
   window.fbUpdPass=to=>{try{const c=AL.cfg();if(!c||box||!unlocked())return;const v=myV(),P=upGet();localStorage.setItem(UPK,JSON.stringify({t:Date.now(),from:P&&P.ch===c.h&&+P.from<+v?P.from:v,to:String(to||v),ch:c.h}))}catch(e){}};
   window.fbUpdPassClear=()=>{try{localStorage.removeItem(UPK)}catch(e){}};
   const upFresh=()=>!!upGet();
+  /* Ver 0.127 대표님 지시 (2026-12-22, 모든 프로그램): 업데이트되어도 비밀번호를 다시 묻지 않고 예전처럼 들어감.
+     열려 있는 동안 5초마다 '열려 있음(비밀번호 지문, 판 번호, 시각)'을 남김 → 새 판으로 다시 켜졌을 때 판이 올라갔고 비밀번호가 같고
+     마지막으로 열려 있던 때가 10분 안이면 묻지 않음. 켤 때 잠금 화면에서 업데이트가 받아지고, 비밀번호(지문)로 연 뒤에 설치되어 다시 켜져도 또 묻지 않음
+     (예전에는 업데이트를 받기 시작할 때 열려 있어야만 통행증을 남겨, 잠금 화면에서 받기 시작한 업데이트는 설치 뒤 또 물었음). 잠그기·30초 넘게 다른 화면이면 지움 */
+  const LVK='fb1_live',liveG=()=>{try{return JSON.parse(localStorage.getItem(LVK)||'null')}catch(e){return null}};
+  const liveW=hid=>{try{const c=AL.cfg(),v=myV();if(c&&!box&&unlocked()&&v)localStorage.setItem(LVK,JSON.stringify({h:c.h,v,t:Date.now(),hid:hid?1:0}))}catch(e){}};  /* 다른 화면으로 간 채 설치되면 2분 안에만 (설치 확인 창 시간), 원래 30초 넘게 다른 화면이면 묻는 규칙과 맞춤 */
+  const liveX=()=>{try{localStorage.removeItem(LVK)}catch(e){}};
+  setInterval(()=>{if(!document.hidden)liveW()},5000);window.addEventListener('pagehide',()=>{if(!document.hidden)liveW()});
   let upUsed=false;
   try{const P=upGet(),c=AL.cfg(),v=myV();
     if(P&&c&&P.ch===c.h&&+v>=+P.from){setUn(c.h);upUsed=true;const nw=+v>+P.from;setTimeout(()=>{try{toast(nw?'✔ 새 판 Ver 0.'+v+'으로 바뀌었습니다. 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다':'✔ 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다',9000)}catch(e){}},1200)}}catch(e){}
-  if(!unlocked())ask();
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>IDLE&&!box){if(upFresh()&&unlocked()){hidAt=0;return}setUn(null);ask()}});
+  try{if(!unlocked()){const L=liveG(),c=AL.cfg(),v=myV();
+    if(L&&c&&v&&L.h===c.h&&+v>+L.v&&Date.now()-L.t>=0&&Date.now()-L.t<(L.hid?2*60000:UPT)){setUn(c.h);upUsed=true;try{AL.bioFix()}catch(e){}
+      setTimeout(()=>{try{toast('✔ 새 판 Ver 0.'+v+'으로 바뀌었습니다. 업데이트로 다시 열려 비밀번호를 다시 묻지 않았습니다',9000)}catch(e){}},1200)}}}catch(e){}
+  if(!unlocked())ask();else liveW();
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){hidAt=Date.now();liveW(1)}else if(hidAt&&Date.now()-hidAt>IDLE&&!box){if(upFresh()&&unlocked()){hidAt=0;return}liveX();setUn(null);ask()}});
 })();
 ADMLOCK.guard({bD:'모두 지우기',bI:'엑셀 불러오기',bU:'불러오기 전으로 되돌리기',bE:'예시 자료 넣기',bX:'엑셀로 보내기',bS:'모바일 폰에 엑셀 파일 저장',cReset:'우편함 새로 시작',cOff:'우편함 끄기',iOut:'다른 모바일 폰에서 함께 쓰기 (초대장)',bLP:'와이파이 비밀번호 새로 만들기',bL0:'와이파이 연결 끄기'});
 document.addEventListener('click',e=>{const id=e.target.closest('button')&&e.target.closest('button').id;
@@ -2036,7 +2049,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='126'; /* Ver 0.126 (2026-12-18 대표님): 비밀번호 8자 이상(글자+숫자), 모바일 폰은 비밀번호로 들어온 뒤 지문으로도 열기 */ /* Ver 0.125 (2026-12-18 대표님): 그냥 주소를 열고 비밀번호만 넣으면 함께 쓰는 장부가 바로 열림 (fundbookJoin) */ /* Ver 0.124 (2026-12-18 대표님): 갚음 등 새 거래에 그 계약에서 지난번 쓴 통장을 먼저 골라 둠 */ /* Ver 0.123 (2026-12-18 대표님): 갚음 금액을 남은 돈 전액으로 미리 채우던 것 → 0원으로 둠 */ /* Ver 0.122 (2026-12-17 대표님): 앱 맨 위 제목 줄이 Ver0.118, 창 제목이 Ver0.119로 남아 있던 것 고침. 이제 build.sh가 FNUM으로 제목·앱 이름을 저절로 맞춤 */ /* Ver 0.121 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.121'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver0.120 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='127'; /* Ver 0.126 (2026-12-18 대표님): 비밀번호 8자 이상(글자+숫자), 모바일 폰은 비밀번호로 들어온 뒤 지문으로도 열기 */ /* Ver 0.125 (2026-12-18 대표님): 그냥 주소를 열고 비밀번호만 넣으면 함께 쓰는 장부가 바로 열림 (fundbookJoin) */ /* Ver 0.124 (2026-12-18 대표님): 갚음 등 새 거래에 그 계약에서 지난번 쓴 통장을 먼저 골라 둠 */ /* Ver 0.123 (2026-12-18 대표님): 갚음 금액을 남은 돈 전액으로 미리 채우던 것 → 0원으로 둠 */ /* Ver 0.122 (2026-12-17 대표님): 앱 맨 위 제목 줄이 Ver0.118, 창 제목이 Ver0.119로 남아 있던 것 고침. 이제 build.sh가 FNUM으로 제목·앱 이름을 저절로 맞춤 */ /* Ver 0.121 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.121'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver0.120 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
