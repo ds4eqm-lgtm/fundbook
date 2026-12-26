@@ -22,7 +22,7 @@ window.addEventListener('change',function(ev){var e=ev.target;if(ok(e)&&fix(e))t
 window.addEventListener('blur',function(ev){var e=ev.target;if(ok(e)&&fix(e))tell(e)},true);
 })();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,viewport-fit=cover">
-<title>자금장부 Ver 0.129</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
+<title>자금장부 Ver 0.130</title><script>/* 089: PC용 새 버전 실행기. [업데이트]로 받아 둔 더 새 버전이 있으면 이 파일 대신 그것을 연다 (장부는 그대로) */
 (function(){try{if(window.Android||location.protocol!=='file:'||/old/.test(location.hash))return;var mv=document.title.match(/Ver\s*(\d+)\.(\d+)/),me=mv?(+mv[1])*100+(+mv[2]):+((document.title.match(/\d{3}/)||[0])[0]),L=localStorage,v=L.getItem('fb1_code_v');if(!v||+v<=me)return;
 var c=L.getItem('fb1_code');if(!c||c.indexOf("FNUM='"+v+"'")<0)return;var t=L.getItem('fb1_code_try')||'';
 if(t.split(':')[0]===v&&L.getItem('fb1_code_ok')!==v&&Date.now()-(+t.split(':')[1]||0)>15000){L.setItem('fb1_code_bad',v);return}if(L.getItem('fb1_code_bad')===v)return;
@@ -199,7 +199,7 @@ root.ADMLOCK=A;
     const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([u],{type:mime}));a.download=name;document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true}
   function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>{const s=String(r.result);window.onPickedFile(s.slice(s.indexOf(',')+1))};r.readAsDataURL(f)}
-  window.Android={isPC:true,version:()=>'PC 1.6.37',finish:()=>{},
+  window.Android={isPC:true,version:()=>'PC 1.6.38',finish:()=>{},
     shareB64:dl,saveB64:(n,b,m)=>{dl(n,b,m);setTimeout(()=>window.onSaved&&window.onSaved(true),300);return true},
     pickFile:()=>{const i=document.createElement('input');i.type='file';i.accept='.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
       i.onchange=()=>readFile(i.files[0]);i.click()}};
@@ -2221,7 +2221,7 @@ let imeT=0;document.addEventListener('focusin',e=>{const el=e.target;
   if(!A||!A.imeKorean||!el.matches||!el.matches('input:not([type]),input[type=text],textarea')||el.inputMode)return;
   clearTimeout(imeT);imeT=setTimeout(()=>{if(document.activeElement===el)try{A.imeKorean()}catch(_){}},60)});
 /* 1.3.4 (066): 화면 위 버전은 파일 번호(세 자리)로 보여 준다 */
-const FNUM='129'; /* Ver 0.129 (2026-12-24 대표님 지시, 모든 프로그램): 단추 자리 통일 — 공통 btnplace.js(윗줄 … [📌 바탕화면 바로가기] [⟳ 업데이트](맨 오른쪽), 창 아래 줄 지우기→저장→닫기, Esc=닫기, Ctrl+S=저장, 공통 단추 자세한 설명). */ /* Ver 0.128 (2026-12-24 대표님 지시, 모든 프로그램): 저장 단추가 있는 창에서 고친 뒤 저장하지 않고 닫으려 하면 "⚠ 저장하지 않고 닫으려고 합니다" 창 (공통 SAVEWARN) */ /* Ver 0.126 (2026-12-18 대표님): 비밀번호 8자 이상(글자+숫자), 모바일 폰은 비밀번호로 들어온 뒤 지문으로도 열기 */ /* Ver 0.125 (2026-12-18 대표님): 그냥 주소를 열고 비밀번호만 넣으면 함께 쓰는 장부가 바로 열림 (fundbookJoin) */ /* Ver 0.124 (2026-12-18 대표님): 갚음 등 새 거래에 그 계약에서 지난번 쓴 통장을 먼저 골라 둠 */ /* Ver 0.123 (2026-12-18 대표님): 갚음 금액을 남은 돈 전액으로 미리 채우던 것 → 0원으로 둠 */ /* Ver 0.122 (2026-12-17 대표님): 앱 맨 위 제목 줄이 Ver0.118, 창 제목이 Ver0.119로 남아 있던 것 고침. 이제 build.sh가 FNUM으로 제목·앱 이름을 저절로 맞춤 */ /* Ver 0.121 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.121'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver0.120 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
+const FNUM='130'; /* Ver 0.129 (2026-12-24 대표님 지시, 모든 프로그램): 단추 자리 통일 — 공통 btnplace.js(윗줄 … [📌 바탕화면 바로가기] [⟳ 업데이트](맨 오른쪽), 창 아래 줄 지우기→저장→닫기, Esc=닫기, Ctrl+S=저장, 공통 단추 자세한 설명). */ /* Ver 0.128 (2026-12-24 대표님 지시, 모든 프로그램): 저장 단추가 있는 창에서 고친 뒤 저장하지 않고 닫으려 하면 "⚠ 저장하지 않고 닫으려고 합니다" 창 (공통 SAVEWARN) */ /* Ver 0.126 (2026-12-18 대표님): 비밀번호 8자 이상(글자+숫자), 모바일 폰은 비밀번호로 들어온 뒤 지문으로도 열기 */ /* Ver 0.125 (2026-12-18 대표님): 그냥 주소를 열고 비밀번호만 넣으면 함께 쓰는 장부가 바로 열림 (fundbookJoin) */ /* Ver 0.124 (2026-12-18 대표님): 갚음 등 새 거래에 그 계약에서 지난번 쓴 통장을 먼저 골라 둠 */ /* Ver 0.123 (2026-12-18 대표님): 갚음 금액을 남은 돈 전액으로 미리 채우던 것 → 0원으로 둠 */ /* Ver 0.122 (2026-12-17 대표님): 앱 맨 위 제목 줄이 Ver0.118, 창 제목이 Ver0.119로 남아 있던 것 고침. 이제 build.sh가 FNUM으로 제목·앱 이름을 저절로 맞춤 */ /* Ver 0.121 (2026-12-16 대표님 지시, 모든 프로그램): 버전 표기를 'Ver 0.121'처럼 (V 대문자·er 소문자·한 칸 띄움) */ /* Ver0.120 (2026-12-14 대표님 지시, 모든 프로그램): 새 판이 있으면 오른쪽 위 [⟳ 업데이트] 단추가 빨강·노랑으로 깜빡임 */$('#ver').textContent=VN(FNUM)+(A&&A.isPC?' PC':'');
 if(LAN){if(pin){lanPull().then(()=>{lanStatus(true);render();setInterval(lanPoll,2000)}).catch(()=>lanLogin())}else lanLogin()}else render();
 /* 1.2.9 (061): 예전에 연도가 잘못 들어간 거래가 있으면 알려 준다 */
 setTimeout(()=>{const bad=st.tx.filter(t=>badDate(t.date));if(bad.length)toast('날짜 연도가 이상한 거래 '+bad.length+'건('+bad.map(t=>t.date.split('-')[0]+'년').slice(0,2).join(', ')+')이 있습니다. [거래] 탭 맨 위에서 눌러 날짜를 고쳐 주세요')},1200);
@@ -2816,5 +2816,12 @@ html.zbig .kpi,html.zbig .row2{grid-template-columns:minmax(0,1fr)}html.zbig .kp
     e.preventDefault();if(dg.p){dg.p.scrollLeft=dg.sx-dx;dg.p.scrollTop=dg.sy-dy}else scrollTo(dg.sx-dx,dg.sy-dy)},true);
   addEventListener('mouseup',e=>{if(dg&&dg.on){document.body.classList.remove('zdrag');const k=ev=>{ev.stopPropagation();ev.preventDefault();removeEventListener('click',k,true)};addEventListener('click',k,true);setTimeout(()=>removeEventListener('click',k,true),0)}dg=null},true);
 })();
+</script>
+<script>/* Ver 0.130 화면만 받는 판 (2026-12-27): 다 뜨면 알림, 글 쓰는 중이 아닐 때만 새 화면으로, 받는 % 표시, 처음 바뀌면 한 번 알림. 장부(fb1)는 같은 자리라 그대로 */
+(function(){var B=window.Android;if(!B||!B.webOk)return;
+window.webIdle=function(){var a=document.activeElement;return !(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))&&!document.querySelector('.modal.show,.dlg.show,dialog[open]')};
+window.onWebProgress=function(p,m){try{(window.toast||function(){})(m)}catch(e){}};
+setTimeout(function(){try{B.webOk()}catch(e){}},1500);
+setTimeout(function(){try{var v=B.webVer();if(v==='0.'+FNUM&&localStorage.getItem('fb1_webSeen')!==v&&v!==String(B.apkVer?B.apkVer():'')){localStorage.setItem('fb1_webSeen',v);(window.toast||alert)('✔ 새 판 Ver '+v+'으로 저절로 바뀌었습니다. 화면만 바뀐 판이라 누르실 것이 없었습니다. 장부는 그대로입니다.')}}catch(e){}},2500);})();
 </script>
 </body></html>
